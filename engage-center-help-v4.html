@@ -1,0 +1,2549 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Engage Center · Help + Support (AI Prototype v4)</title>
+
+<!-- Real Fluent UI Web Components (v3, FAST-based) -->
+<script type="module" src="https://unpkg.com/@fluentui/web-components@3.0.0-beta.74/dist/web-components.min.js"></script>
+
+<style>
+  :root{
+    /* Copilot-inspired palette: softer accents, lots of neutrals */
+    --ec-blue:#0078D4; --ec-blue-dark:#005A9E; --ec-blue-50:#EFF6FC; --ec-blue-100:#DEECF9;
+    --ec-n10:#FAFAFA; --ec-n20:#F5F5F5; --ec-n30:#ECECEC; --ec-n40:#E0E0E0;
+    --ec-n60:#8E8E93; --ec-n90:#3A3A3C; --ec-n100:#1F1F23;
+    --ec-green:#1F8B4C; --ec-green-bg:#E7F5EC;
+    --ec-amber:#E5A100; --ec-amber-bg:#FFF6E0;
+    --ec-red:#D13438;
+    --ec-link:#242424;
+    /* Copilot signature gradient — reserved for AI-only accents */
+    --copilot-grad:linear-gradient(135deg,#3B5BDB 0%,#7A5BE8 45%,#E36BB0 100%);
+    --copilot-grad-soft:linear-gradient(135deg,rgba(59,91,219,.10),rgba(227,107,176,.08));
+    --nav-w:248px; --header-h:48px; --subhead-h:60px;
+    --radius:8px;
+    --shadow-2:0 1px 2px rgba(15,15,20,.04),0 1px 3px rgba(15,15,20,.04);
+    --shadow-4:0 4px 12px rgba(15,15,20,.06),0 1px 3px rgba(15,15,20,.04);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+    font-size:14px;color:var(--ec-n90);background:#fff;overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  a{color:var(--ec-link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font-family:inherit}
+
+  /* ───── Global header (Engage Center blue bar) ───── */
+  .gheader{
+    height:var(--header-h);background:var(--ec-blue);color:#fff;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;flex-shrink:0;z-index:30;
+  }
+  .gheader .brand{font-size:15px;font-weight:600;color:#fff}
+  .gheader .gright{display:flex;align-items:center;gap:6px}
+  .icon-btn{
+    background:transparent;border:0;color:inherit;cursor:pointer;
+    width:32px;height:32px;border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:hover{background:var(--ec-n20)}
+  .gheader .icon-btn:hover{background:rgba(255,255,255,.16)}
+  .user-chip{display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;height:36px;font-size:12px;line-height:1.2}
+  .user-chip .avatar{
+    width:28px;height:28px;border-radius:50%;background:#8C8C8C;color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;
+  }
+  .user-chip .who{display:flex;flex-direction:column}
+  .user-chip .who b{font-weight:600}
+  .user-chip .who span{opacity:.85}
+
+  /* ───── App shell ───── */
+  .shell{flex:1;display:flex;min-height:0}
+
+  /* Left nav */
+  .nav{
+    width:var(--nav-w);background:var(--ec-n10);border-right:1px solid var(--ec-n30);
+    display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;
+  }
+  .nav .search{
+    display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--ec-n30);
+  }
+  .nav .search input{
+    flex:1;height:30px;border:1px solid var(--ec-n40);border-radius:var(--radius);
+    padding:0 8px 0 28px;font:inherit;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='%238A8886' stroke-width='1.5'><circle cx='9' cy='9' r='5.5'/><path d='M13 13l4 4'/></svg>") no-repeat 8px center;
+  }
+  .nav .search .x{color:var(--ec-n60);cursor:pointer;padding:4px}
+  .nav ul{list-style:none}
+  .nav .group{padding:6px 0}
+  .nav .group > .item{font-weight:600}
+  .nav .item{
+    display:flex;align-items:center;gap:10px;padding:7px 14px;cursor:pointer;color:var(--ec-n90);
+    border-left:3px solid transparent;font-size:13px;
+  }
+  .nav .item:hover{background:var(--ec-n20)}
+  .nav .item.active{background:var(--ec-blue-50);border-left-color:var(--ec-blue);font-weight:600}
+  .nav .item svg{flex-shrink:0;color:var(--ec-n60)}
+  .nav .item.active svg{color:var(--ec-blue)}
+  .nav .sub .item{padding-left:38px;font-weight:400}
+  .nav .chev{margin-left:auto;color:var(--ec-n60);transition:transform .15s}
+  .nav .group.collapsed .chev{transform:rotate(-90deg)}
+  .nav .group.collapsed .sub{display:none}
+
+  /* Right content */
+  .content{flex:1;display:flex;flex-direction:column;min-width:0;background:#fff;overflow:hidden}
+  .breadcrumb{
+    padding:10px 24px 0;font-size:12px;color:var(--ec-n60);display:flex;align-items:center;gap:6px;
+  }
+  .breadcrumb a{color:var(--ec-n60)}
+  .breadcrumb .sep{opacity:.6}
+  .page-title{
+    padding:4px 24px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ec-n30);
+  }
+  .page-title .t{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}
+  .page-title .t .sub{font-weight:400;color:var(--ec-n90)}
+  .page-title .close{margin-left:auto}
+
+  /* Sub-toolbar */
+  .subtools{
+    display:flex;align-items:center;gap:18px;padding:10px 24px;border-bottom:1px solid var(--ec-n30);
+    background:#fff;font-size:13px;flex-wrap:wrap;
+  }
+  .subtools .viewing{color:var(--ec-n90)}
+  .subtools .viewing b{font-weight:600}
+  .subtools .tool{display:inline-flex;align-items:center;gap:6px;color:var(--ec-link);cursor:pointer}
+  .subtools .tool svg{color:var(--ec-blue)}
+  .subtools .tool:hover{text-decoration:underline}
+  .subtools .ai-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:12px}
+  .preview-pill{
+    display:inline-flex;align-items:center;gap:4px;border:1px solid var(--ec-n40);
+    border-radius:10px;padding:1px 8px;font-size:11px;color:var(--ec-n90);background:#fff;
+  }
+
+  /* Notice */
+  .notice{
+    margin:12px 24px 0;background:var(--ec-blue-50);border:1px solid var(--ec-blue-100);
+    border-radius:var(--radius);padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:13px;
+  }
+  .notice .x{margin-left:auto;cursor:pointer;color:var(--ec-n60)}
+
+  /* Main scroll area */
+  .main{flex:1;overflow-y:auto;padding:16px 24px 24px;display:flex;flex-direction:column;gap:16px}
+
+  /* ───── Pizza Tracker ───── */
+  .tracker{
+    background:#fff;border:1px solid var(--ec-n30);border-radius:8px;padding:14px 18px;
+    box-shadow:var(--shadow-2);
+  }
+  .tracker .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  .tracker h3{font-size:13px;font-weight:600;color:var(--ec-n90);display:flex;align-items:center;gap:8px}
+  .tracker .pct{font-size:12px;color:var(--ec-n60)}
+  .stepper{display:flex;align-items:flex-start;justify-content:space-between;gap:0;position:relative}
+  .step{
+    flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;
+    cursor:pointer;position:relative;padding-top:2px;min-width:0;
+  }
+  .step .dot{
+    width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--ec-n40);
+    display:flex;align-items:center;justify-content:center;color:var(--ec-n60);
+    font-size:12px;font-weight:600;transition:all .25s ease;z-index:2;
+  }
+  .step .label{margin-top:6px;font-size:12px;color:var(--ec-n60);font-weight:500}
+  .step .sub{font-size:11px;color:var(--ec-n60);opacity:.85;margin-top:2px;max-width:120px}
+  .step.done .dot{background:var(--ec-green);border-color:var(--ec-green);color:#fff}
+  .step.done .label{color:var(--ec-n90)}
+  .step.active .dot{
+    background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;
+    box-shadow:0 0 0 4px rgba(59,91,219,.15);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  .step.active .label{color:var(--ec-blue);font-weight:600}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 4px rgba(59,91,219,.15)}
+    50%{box-shadow:0 0 0 8px rgba(59,91,219,.06)}
+  }
+  /* connectors */
+  .stepper::before{
+    content:"";position:absolute;top:15px;left:6%;right:6%;height:2px;background:var(--ec-n30);z-index:1;
+  }
+  .stepper .bar{
+    position:absolute;top:15px;left:6%;height:2px;background:var(--ec-green);z-index:1;
+    transition:width .35s ease;
+  }
+
+  /* ───── Chat panel ───── */
+  .chat-card{
+    background:#fff;border:1px solid var(--ec-n30);border-radius:8px;display:flex;flex-direction:column;
+    min-height:420px;box-shadow:var(--shadow-2);
+  }
+  .chat-head{
+    padding:12px 16px;border-bottom:1px solid var(--ec-n30);display:flex;align-items:center;gap:10px;
+  }
+  .chat-head .ai-avatar{
+    width:32px;height:32px;border-radius:50%;
+    background:var(--ec-blue);
+    display:inline-flex;align-items:center;justify-content:center;color:#fff;
+  }
+  .chat-head .t{display:flex;flex-direction:column}
+  .chat-head .t b{font-size:14px;font-weight:600}
+  .chat-head .t span{font-size:11px;color:var(--ec-n60);display:inline-flex;align-items:center;gap:5px}
+  .chat-head .t span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ec-green)}
+  .chat-head .actions{margin-left:auto;display:flex;gap:4px}
+
+  .chat-body{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;max-height:60vh}
+  .msg{display:flex;gap:10px;max-width:88%}
+  .msg .av{
+    width:28px;height:28px;border-radius:50%;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;
+  }
+  .msg.ai .av{background:transparent;color:var(--ec-blue)}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .msg.user .av{background:var(--ec-n60)}
+  .bubble{
+    padding:12px 16px;border-radius:14px;font-size:13px;line-height:1.55;
+    background:#fff;color:var(--ec-n100);max-width:100%;
+  }
+  .msg.ai .bubble{background:#fff;border:1px solid var(--ec-n30);border-top-left-radius:4px}
+  .msg.user .bubble{background:var(--ec-n20);color:var(--ec-n100);border:1px solid var(--ec-n30);border-top-right-radius:4px}
+  .bubble .small{display:block;font-size:11px;color:var(--ec-n60);margin-top:6px}
+  .msg.user .bubble .small{color:var(--ec-n60)}
+
+  /* typing indicator */
+  .typing{display:inline-flex;gap:3px;align-items:center;padding:4px 0}
+  .typing span{
+    width:6px;height:6px;border-radius:50%;background:var(--ec-n60);opacity:.6;
+    animation:bob 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:.15s}
+  .typing span:nth-child(3){animation-delay:.3s}
+  @keyframes bob{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+
+  /* inferred chips card */
+  .inferred{
+    margin-top:8px;background:#fff;border:1px solid var(--ec-n30);border-radius:8px;padding:10px 12px;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .inferred .title{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ec-n60);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;
+    background:var(--ec-n10);border:1px solid var(--ec-n30);color:var(--ec-n100);font-size:12px;
+  }
+  .chip.editable{cursor:pointer}
+  .chip.editable:hover{background:var(--ec-n20);border-color:var(--ec-n40)}
+  .chip .edit{opacity:.65}
+
+  /* article list */
+  .articles{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .article{
+    display:flex;gap:10px;padding:10px 12px;border:1px solid var(--ec-n30);border-radius:6px;
+    background:#fff;cursor:pointer;transition:all .15s;
+  }
+  .article:hover{border-color:var(--ec-n40);background:var(--ec-n10);box-shadow:var(--shadow-2)}
+  .article .icon{
+    width:32px;height:32px;border-radius:8px;background:var(--ec-n10);color:var(--ec-blue);
+    border:1px solid var(--ec-n30);
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .article .meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .article .meta b{font-size:13px;font-weight:600;color:var(--ec-n100)}
+  .article .meta span{font-size:12px;color:var(--ec-n60);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* step list */
+  .steplist{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+  .steplist .s{
+    display:flex;gap:10px;padding:8px 10px;border-radius:6px;background:#fff;border:1px solid var(--ec-n30);font-size:13px;
+  }
+  .steplist .s .n{
+    width:20px;height:20px;border-radius:50%;background:var(--ec-blue);color:#fff;
+    font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+
+  /* action row */
+  .actions-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .action-btn{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;
+    border:1px solid var(--ec-n40);background:#fff;cursor:pointer;font-size:12px;color:var(--ec-n90);font-family:inherit;
+  }
+  .action-btn:hover{background:var(--ec-n20)}
+  .action-btn.primary{background:var(--ec-blue);color:#fff;border-color:var(--ec-blue)}
+  .action-btn.primary:hover{background:var(--ec-blue-dark)}
+  .action-btn.success{background:var(--ec-green);color:#fff;border-color:var(--ec-green)}
+  .action-btn.warn{background:var(--ec-amber-bg);color:var(--ec-n100);border-color:#E5C100}
+
+  /* prompt chips on landing */
+  .prompt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .prompt-chip{
+    padding:8px 12px;border-radius:16px;background:#fff;border:1px solid var(--ec-n40);
+    cursor:pointer;font-size:13px;color:var(--ec-n90);display:inline-flex;align-items:center;gap:6px;font-family:inherit;
+  }
+  .prompt-chip:hover{border-color:var(--ec-n60);background:var(--ec-n10);color:var(--ec-n100)}
+
+  /* composer */
+  .composer{border-top:1px solid var(--ec-n30);padding:12px 16px;background:#fff}
+  .composer .row{
+    display:flex;align-items:flex-end;gap:8px;border:1px solid var(--ec-n40);border-radius:8px;padding:8px 10px;background:#fff;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .composer .row{border-radius:14px;padding:10px 12px}
+  .composer .row:focus-within{border-color:var(--ec-blue);box-shadow:0 0 0 3px rgba(59,91,219,.15)}
+  .composer textarea{
+    flex:1;border:0;outline:0;resize:none;font:inherit;color:var(--ec-n100);
+    line-height:1.45;max-height:120px;min-height:22px;
+  }
+  .composer .send{
+    width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;
+    background:var(--copilot-grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:0 1px 3px rgba(59,91,219,.25);
+  }
+  .composer .send:disabled{background:var(--ec-n40);cursor:not-allowed;box-shadow:none}
+  .composer .hint{font-size:11px;color:var(--ec-n60);margin-top:6px;display:flex;justify-content:space-between}
+
+  /* resolution / case-created cards */
+  .result-card{
+    background:#fff;border:1px solid var(--ec-n30);border-radius:8px;padding:18px;
+    display:flex;gap:16px;align-items:flex-start;
+  }
+  .result-card .badge{
+    width:48px;height:48px;border-radius:50%;background:var(--ec-green-bg);color:var(--ec-green);
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .result-card h4{font-size:16px;font-weight:600;margin-bottom:4px}
+  .result-card p{font-size:13px;color:var(--ec-n90);margin-bottom:10px;line-height:1.5}
+  .feedback{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ec-n60)}
+  .feedback .fb{
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--ec-n40);background:#fff;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;color:var(--ec-n60);
+  }
+  .feedback .fb:hover{background:var(--ec-n20);color:var(--ec-n100)}
+  .feedback .fb.selected{background:var(--ec-blue-50);border-color:var(--ec-blue);color:var(--ec-blue)}
+
+  /* case form */
+  .case-form{
+    background:#fff;border:1px solid var(--ec-n30);border-radius:8px;padding:18px;
+    display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;
+  }
+  .case-form .full{grid-column:1/-1}
+  .case-form label{font-size:12px;font-weight:600;color:var(--ec-n90);display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .case-form label .ai-tag{
+    font-size:10px;font-weight:600;padding:1px 6px;border-radius:8px;
+    background:linear-gradient(135deg,#0078D4,#464feb);color:#fff;letter-spacing:.02em;
+  }
+  .case-form input,.case-form select,.case-form textarea{
+    width:100%;padding:8px 10px;border:1px solid var(--ec-n40);border-radius:var(--radius);
+    font:inherit;color:var(--ec-n100);background:#fff;
+  }
+  .case-form textarea{resize:vertical;min-height:90px}
+  .case-form input:focus,.case-form select:focus,.case-form textarea:focus{
+    outline:0;border-color:var(--ec-blue);box-shadow:0 0 0 3px rgba(59,91,219,.15);
+  }
+  .case-form .form-actions{
+    grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;padding-top:6px;border-top:1px solid var(--ec-n30);
+  }
+  .case-form .section-head{
+    grid-column:1/-1;font-size:13px;font-weight:600;color:var(--ec-n100);
+    padding-top:6px;margin-top:4px;border-top:1px solid var(--ec-n30);
+  }
+  .case-form .section-head:first-child{border-top:0;padding-top:0;margin-top:0}
+  .case-form .upload-box{
+    border:1px dashed var(--ec-n40);background:var(--ec-n10);border-radius:var(--radius);
+    padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    color:var(--ec-n80);font-size:13px;text-align:center;cursor:pointer;
+  }
+  .case-form .upload-box:hover{border-color:var(--ec-blue);background:var(--ec-blue-50)}
+  .case-form .upload-box a{color:var(--ec-blue);text-decoration:none;font-weight:600}
+  .case-form .info-note{
+    grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;
+    background:var(--ec-blue-50);border:1px solid var(--ec-blue-100);border-radius:var(--radius);
+    padding:8px 10px;font-size:12px;color:var(--ec-n90);
+  }
+  .case-form .info-note svg{flex:0 0 14px;color:var(--ec-blue);margin-top:1px}
+  .case-form .radio-list{display:flex;flex-direction:column;gap:6px}
+  .case-form .radio-list label{
+    font-weight:400;font-size:13px;color:var(--ec-n100);
+    display:flex;align-items:flex-start;gap:8px;cursor:pointer;margin:0;
+  }
+  .case-form .radio-list label input{width:auto;margin:3px 0 0}
+  .case-form .radio-list .radio-sub{
+    display:block;font-size:12px;color:var(--ec-n70);margin-top:2px;font-weight:400;
+  }
+  .case-form .radio-list .radio-title{display:flex;align-items:center;gap:6px}
+  .case-form .radio-list .radio-title svg{color:var(--ec-n80);width:14px;height:14px}
+  .case-form .req{color:#c4314b;margin-left:2px}
+  /* Lightweight selectable chips (Support Plan, Contact method) */
+  .case-form .chip-group{display:flex;flex-wrap:wrap;gap:6px}
+  .case-form .chip-opt{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 10px;border:1px solid var(--ec-n40);border-radius:14px;
+    background:#fff;cursor:pointer;font-size:12px;color:var(--ec-n100);
+    transition:all .12s;
+  }
+  .case-form .chip-opt:hover{border-color:var(--ec-blue);background:var(--ec-blue-50)}
+  .case-form .chip-opt input{position:absolute;opacity:0;pointer-events:none}
+  .case-form .chip-opt svg{color:var(--ec-n70);flex:0 0 12px}
+  .case-form .chip-opt .chip-check{
+    width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ec-n50);
+    display:inline-flex;align-items:center;justify-content:center;color:transparent;
+  }
+  .case-form .chip-opt.selected{
+    border-color:var(--ec-blue);background:var(--ec-blue-50);color:var(--ec-blue);font-weight:600;
+  }
+  .case-form .chip-opt.selected svg{color:var(--ec-blue)}
+  .case-form .chip-opt.selected .chip-check{
+    background:var(--ec-blue);border-color:var(--ec-blue);color:#fff;
+  }
+  .case-form .hint{
+    display:block;font-size:11px;color:var(--ec-n70);margin-top:4px;line-height:1.4;
+  }
+  .case-form .char-count{float:right;font-weight:400;color:var(--ec-n70)}
+  .form-subtitle{
+    font-size:12px;color:var(--ec-n70);margin:-4px 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .form-subtitle .req-legend{display:inline-flex;align-items:center;gap:4px}
+  .form-subtitle .req-legend span{color:#c4314b;font-weight:600}
+  .captured-row{
+    background:var(--ec-blue-50);border:1px solid var(--ec-blue-100);border-radius:var(--radius);
+    padding:10px 12px;margin-bottom:14px;
+  }
+  .captured-row .head{
+    display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ec-n100);margin-bottom:6px;
+  }
+  .captured-row .head svg{color:var(--ec-blue)}
+  .captured-row .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .captured-row .cap-chip{
+    background:#fff;border:1px solid var(--ec-blue-100);border-radius:12px;
+    padding:2px 8px;font-size:11px;color:var(--ec-n100);display:inline-flex;align-items:center;gap:4px;
+  }
+  .captured-row .cap-chip svg{color:var(--ec-blue)}
+  .case-form .attach-list{
+    grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:-4px;
+  }
+  .case-form .attach-item{
+    display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 8px;
+    background:#fff;border:1px solid var(--ec-n30);border-radius:14px;font-size:12px;line-height:1.6;
+  }
+  .case-form .attach-item svg{color:var(--ec-blue);flex:0 0 12px}
+  .case-form .attach-item .name{color:var(--ec-n100);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .case-form .attach-item .size{color:var(--ec-n70);font-size:11px}
+  .case-form .attach-item .ai-flag{
+    font-size:10px;font-weight:600;padding:0 5px;border-radius:6px;
+    background:var(--ec-blue-50);color:var(--ec-blue);border:1px solid var(--ec-blue-100);
+  }
+  .case-form .attach-item .remove{
+    background:transparent;border:0;color:var(--ec-n70);cursor:pointer;padding:0;border-radius:50%;
+    width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;
+  }
+  .case-form .attach-item .remove:hover{background:var(--ec-n20);color:var(--ec-n100)}
+  .case-form .upload-compact{
+    grid-column:1/-1;display:flex;align-items:center;gap:10px;
+    border:1px dashed var(--ec-n40);background:var(--ec-n10);border-radius:var(--radius);
+    padding:8px 12px;color:var(--ec-n80);font-size:12px;cursor:pointer;
+  }
+  .case-form .upload-compact:hover{border-color:var(--ec-blue);background:var(--ec-blue-50)}
+  .case-form .upload-compact svg{color:var(--ec-blue);flex:0 0 16px}
+  .case-form .upload-compact a{color:var(--ec-blue);text-decoration:none;font-weight:600;margin-left:auto}
+  .case-form .upload-compact .meta{color:var(--ec-n70);font-size:11px;margin-left:6px}
+  .form-autosave{
+    margin-right:auto;display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;color:var(--ec-n70);
+  }
+  .form-autosave svg{color:#107c10}
+  .btn{
+    padding:7px 16px;border-radius:var(--radius);border:1px solid var(--ec-n40);background:#fff;cursor:pointer;font:inherit;font-size:13px;
+  }
+  .btn:hover{background:var(--ec-n20)}
+  .btn.primary{background:var(--ec-blue);color:#fff;border-color:var(--ec-blue)}
+  .btn.primary:hover{background:var(--ec-blue-dark)}
+
+  /* ─────────────────── HIGH-FIDELITY UPGRADES ─────────────────── */
+
+  /* Workspace: chat only (context panel removed in v4) */
+  .workspace{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:16px;
+    align-items:start;
+  }
+
+  .chat-card{box-shadow:var(--shadow-2);border-radius:14px;border:1px solid var(--ec-n30)}
+  .chat-head{
+    background:#fff;
+    border-radius:14px 14px 0 0;
+  }
+  .chat-head .ai-avatar{
+    box-shadow:none;
+  }
+  .chat-head .session{
+    margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;color:var(--ec-n60);padding:4px 10px;border-radius:12px;
+    background:var(--ec-n20);
+  }
+  .chat-head .session b{color:var(--ec-n90);font-weight:600}
+
+  .msg .av{box-shadow:none}
+  .msg.ai .bubble{
+    background:#fff;border:1px solid var(--ec-n30);
+    box-shadow:none;
+  }
+  .msg.ai .bubble.accent{
+    background:#fff;
+    border-left:3px solid var(--ec-blue);
+  }
+  .msg .meta-time{
+    font-size:10px;color:var(--ec-n60);margin-top:4px;display:block;
+  }
+
+  /* Context panel (right) */
+  .ctx-panel{
+    background:#fff;border:1px solid var(--ec-n30);border-radius:10px;
+    box-shadow:var(--shadow-2);position:sticky;top:0;
+    max-height:calc(100vh - 220px);overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+  .ctx-head{
+    padding:12px 14px;border-bottom:1px solid var(--ec-n30);
+    display:flex;align-items:center;gap:8px;
+    background:linear-gradient(180deg,#F8FAFE 0%,#FFFFFF 100%);
+    border-radius:10px 10px 0 0;
+  }
+  .ctx-head .ai-dot{
+    width:24px;height:24px;border-radius:50%;
+    background:linear-gradient(135deg,#0078D4,#464feb);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .ctx-head b{font-size:13px;font-weight:600;flex:1}
+  .ctx-head .live{
+    font-size:10px;color:var(--ec-green);font-weight:600;
+    display:inline-flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:.04em;
+  }
+  .ctx-head .live::before{
+    content:"";width:6px;height:6px;border-radius:50%;background:var(--ec-green);
+    box-shadow:0 0 0 0 rgba(16,124,16,.6);animation:livepulse 1.6s infinite;
+  }
+  @keyframes livepulse{
+    0%{box-shadow:0 0 0 0 rgba(16,124,16,.5)}
+    70%{box-shadow:0 0 0 6px rgba(16,124,16,0)}
+    100%{box-shadow:0 0 0 0 rgba(16,124,16,0)}
+  }
+  .ctx-body{overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:14px}
+
+  .ctx-section{display:flex;flex-direction:column;gap:6px}
+  .ctx-section .h{
+    font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--ec-n60);display:flex;align-items:center;justify-content:space-between;
+  }
+  .ctx-section .h .count{
+    background:var(--ec-n20);color:var(--ec-n90);padding:0 6px;border-radius:8px;font-size:10px;
+  }
+  .ctx-empty{
+    font-size:12px;color:var(--ec-n60);font-style:italic;padding:6px 0;
+  }
+
+  /* attribute pill list */
+  .ctx-attrs{display:flex;flex-direction:column;gap:4px}
+  .ctx-attr{
+    display:flex;align-items:center;gap:8px;font-size:12px;
+    padding:6px 8px;border-radius:6px;background:var(--ec-n10);border:1px solid var(--ec-n30);
+  }
+  .ctx-attr .k{color:var(--ec-n60);font-weight:600;min-width:84px}
+  .ctx-attr .v{color:var(--ec-n100);font-weight:500;flex:1;word-break:break-word}
+  .ctx-attr .edit{color:var(--ec-n60);cursor:pointer;opacity:.6}
+  .ctx-attr .edit:hover{opacity:1;color:var(--ec-blue)}
+  .ctx-attr.confirmed{background:#F1F8F1;border-color:#BEE3BE}
+  .ctx-attr.confirmed .k{color:var(--ec-green)}
+
+  /* signal timeline */
+  .timeline{display:flex;flex-direction:column;gap:0;position:relative;padding-left:14px}
+  .timeline::before{
+    content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:var(--ec-n30);
+  }
+  .tl-item{
+    position:relative;padding:6px 0 6px 4px;font-size:12px;color:var(--ec-n90);
+    line-height:1.4;
+  }
+  .tl-item::before{
+    content:"";position:absolute;left:-14px;top:9px;width:10px;height:10px;border-radius:50%;
+    background:#fff;border:2px solid var(--ec-blue);box-sizing:border-box;
+  }
+  .tl-item.confirmed::before{background:var(--ec-green);border-color:var(--ec-green)}
+  .tl-item.diag::before{background:var(--ec-blue);border-color:var(--ec-blue)}
+  .tl-item .when{color:var(--ec-n60);font-size:10px;margin-left:4px}
+  .tl-item.new{animation:slidein .35s ease-out}
+  @keyframes slidein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  /* confidence meter */
+  .conf-meter{display:flex;flex-direction:column;gap:4px}
+  .conf-bar{height:6px;border-radius:3px;background:var(--ec-n20);overflow:hidden}
+  .conf-bar > i{display:block;height:100%;background:linear-gradient(90deg,#0078D4,#464feb);transition:width .4s ease}
+  .conf-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--ec-n60)}
+
+  /* Diagnostic question card (high-fi) */
+  .diag-card{
+    margin-top:8px;background:#fff;border:1px solid var(--ec-n30);border-left:3px solid var(--ec-blue);
+    border-radius:8px;padding:12px 14px;box-shadow:var(--shadow-2);
+  }
+  .diag-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;color:var(--ec-n60);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  .diag-head .qix{
+    background:var(--ec-blue);color:#fff;border-radius:10px;padding:1px 8px;font-size:10px;letter-spacing:.02em;
+  }
+  .diag-q{font-size:14px;color:var(--ec-n100);font-weight:600;line-height:1.4;margin-bottom:4px}
+  .diag-hint{font-size:12px;color:var(--ec-n60);margin-bottom:10px}
+  .diag-opts{display:flex;flex-direction:column;gap:6px}
+  .diag-opt{
+    display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;
+    border:1px solid var(--ec-n40);background:#fff;cursor:pointer;text-align:left;
+    font:inherit;font-size:13px;color:var(--ec-n100);transition:all .12s;
+  }
+  .diag-opt:hover{border-color:var(--ec-blue);background:var(--ec-blue-50)}
+  .diag-opt[disabled]{opacity:.45;cursor:default}
+  .diag-opt.picked{border-color:var(--ec-blue);background:var(--ec-blue-50);color:var(--ec-blue-dark);font-weight:600}
+  .diag-opt .badge{
+    margin-left:auto;font-size:10px;padding:1px 6px;border-radius:8px;
+    background:var(--ec-n20);color:var(--ec-n60);font-weight:600;letter-spacing:.02em;
+  }
+  .diag-opt.picked .badge{background:var(--ec-blue);color:#fff}
+
+  /* Deeper finding callout */
+  .finding{
+    margin-top:8px;background:#FFFBF1;border:1px solid #F2DA8C;border-radius:8px;
+    padding:12px 14px;display:flex;gap:12px;
+  }
+  .finding .ic{
+    width:32px;height:32px;border-radius:8px;background:#FFF4CE;color:#8A6116;
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .finding .body h5{font-size:13px;font-weight:600;color:var(--ec-n100);margin-bottom:4px}
+  .finding .body p{font-size:12px;color:var(--ec-n90);line-height:1.45;margin-bottom:6px}
+
+  /* Targeted recommendation (final summary) */
+  .reco{
+    margin-top:8px;background:#fff;border:1px solid var(--ec-blue-100);border-radius:10px;
+    overflow:hidden;box-shadow:var(--shadow-2);
+  }
+  .reco-head{
+    padding:12px 16px;background:linear-gradient(135deg,#0078D4 0%,#464feb 100%);color:#fff;
+    display:flex;align-items:center;gap:10px;
+  }
+  .reco-head svg{flex-shrink:0}
+  .reco-head b{font-size:14px;font-weight:600}
+  .reco-head .pill{
+    margin-left:auto;font-size:11px;padding:2px 8px;border-radius:10px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+  }
+  .reco-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+  .root-causes{display:flex;flex-direction:column;gap:6px}
+  .root-cause{
+    display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:6px;
+    border:1px solid var(--ec-n30);background:#fff;
+  }
+  .root-cause.top{border-color:var(--ec-blue);background:var(--ec-blue-50)}
+  .root-cause .rank{
+    width:22px;height:22px;border-radius:50%;background:var(--ec-n20);color:var(--ec-n90);
+    display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;
+  }
+  .root-cause.top .rank{background:var(--ec-blue);color:#fff}
+  .root-cause .rc-body{flex:1;min-width:0}
+  .root-cause .rc-body b{font-size:13px;font-weight:600;display:block;color:var(--ec-n100)}
+  .root-cause .rc-body span{font-size:12px;color:var(--ec-n60);display:block;margin-top:2px;line-height:1.4}
+  .root-cause .score{
+    font-size:11px;color:var(--ec-n60);font-weight:600;white-space:nowrap;
+  }
+  .root-cause .score b{color:var(--ec-blue);font-weight:700}
+
+  .next-actions{display:flex;flex-direction:column;gap:6px}
+  .next-actions h6{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ec-n60);font-weight:600;margin-bottom:2px}
+  .na-step{
+    display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ec-n100);
+    padding:6px 0;border-top:1px solid var(--ec-n20);
+  }
+  .na-step:first-of-type{border-top:0}
+  .na-step .ic{
+    width:22px;height:22px;border-radius:6px;background:var(--ec-blue-50);color:var(--ec-blue);
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+
+  code{
+    font-family:"Cascadia Mono","Consolas",monospace;font-size:12px;
+    background:#F3F2F1;border:1px solid var(--ec-n30);border-radius:3px;padding:1px 5px;color:var(--ec-n100);
+  }
+  .btn.primary:hover{background:var(--ec-blue-dark)}
+
+  /* utility */
+  .hidden{display:none !important}
+
+  /* Searchable dropdown (used in Adjust details) */
+  .combo{position:relative}
+  .combo .combo-input{
+    width:100%;padding:7px 28px 7px 10px;border:1px solid var(--ec-n40);border-radius:4px;
+    font:inherit;color:var(--ec-n100);background:#fff;
+  }
+  .combo .combo-input:focus{outline:0;border-color:var(--ec-blue);box-shadow:0 0 0 2px rgba(0,120,212,.18)}
+  .combo .combo-caret{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    pointer-events:none;color:var(--ec-n60);
+  }
+  .combo .combo-menu{
+    position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:50;
+    background:#fff;border:1px solid var(--ec-n40);border-radius:6px;
+    box-shadow:var(--shadow-4);max-height:220px;overflow-y:auto;display:none;
+  }
+  .combo.open .combo-menu{display:block}
+  .combo .combo-opt{
+    padding:8px 10px;font-size:13px;color:var(--ec-n100);cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+  }
+  .combo .combo-opt:hover,.combo .combo-opt.active{background:var(--ec-blue-50);color:var(--ec-blue-dark)}
+  .combo .combo-empty{padding:8px 10px;font-size:12px;color:var(--ec-n60);font-style:italic}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* scrollbars */
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#C8C6C4;border-radius:6px}
+  ::-webkit-scrollbar-thumb:hover{background:#A19F9D}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ Real Fluent System Icons (sprite) ═══════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- All paths are taken from microsoft/fluentui-system-icons (20-regular set) -->
+    <symbol id="i-bell" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2a5 5 0 0 0-5 5v2.879l-.854 2.56A1 1 0 0 0 5.09 13.83h2.6a2.5 2.5 0 0 0 4.62 0h2.6a1 1 0 0 0 .949-1.39L15 9.879V7a5 5 0 0 0-5-5Zm-1.5 11.83h3a1.5 1.5 0 0 1-3 0ZM6 7a4 4 0 1 1 8 0v3l.829 2.486a.001.001 0 0 1-.001.001H5.172L6 10V7Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 20 20"><path fill="currentColor" d="M8.685 2.07a8 8 0 0 1 2.63 0l.255 1.276a6.4 6.4 0 0 1 1.677.696l1.07-.72a8 8 0 0 1 1.862 1.86l-.72 1.07c.31.518.547 1.084.697 1.678l1.275.255a8 8 0 0 1 0 2.63l-1.275.254a6.4 6.4 0 0 1-.697 1.678l.72 1.07a8 8 0 0 1-1.861 1.86l-1.07-.72a6.4 6.4 0 0 1-1.678.697l-.255 1.275a8 8 0 0 1-2.63 0l-.254-1.275a6.4 6.4 0 0 1-1.678-.697l-1.07.72a8 8 0 0 1-1.86-1.86l.72-1.07a6.4 6.4 0 0 1-.697-1.678L2.07 11.315a8 8 0 0 1 0-2.63l1.276-.255A6.4 6.4 0 0 1 4.04 6.752l-.72-1.07a8 8 0 0 1 1.861-1.861l1.07.72a6.4 6.4 0 0 1 1.678-.696L8.185 2.57v-.5Zm1.315 5.43a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 1a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 10.25a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm.005-8.75a3 3 0 0 0-2.69 1.659.5.5 0 1 0 .896.445A2 2 0 1 1 10 9a.5.5 0 0 0-.5.5v1.75a.5.5 0 0 0 1 0v-1.293A3 3 0 0 0 10.005 4.5Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 20 20"><path fill="currentColor" d="M8.793 2.793a1.75 1.75 0 0 1 2.474 0l5.49 5.49A1.75 1.75 0 0 1 17.25 9.52v6.23A1.75 1.75 0 0 1 15.5 17.5h-2.25A1.25 1.25 0 0 1 12 16.25v-3.5A1.25 1.25 0 0 0 10.75 11.5h-1.5A1.25 1.25 0 0 0 8 12.75v3.5A1.25 1.25 0 0 1 6.75 17.5H4.5a1.75 1.75 0 0 1-1.75-1.75V9.52c0-.464.184-.91.512-1.237l5.531-5.49Z"/></symbol>
+    <symbol id="i-question-circle" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 11.25a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM10 5a3 3 0 0 0-2.685 1.658.5.5 0 0 0 .894.448A2 2 0 1 1 10 9a.5.5 0 0 0-.5.5v1.75a.5.5 0 0 0 1 0v-1.293A3.001 3.001 0 0 0 10 5Z"/></symbol>
+    <symbol id="i-chat-add" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2.5a7.5 7.5 0 1 1-6.83 10.595l-.617 2.469a.75.75 0 0 1-.91.546l-.105-.034a.75.75 0 0 1-.513-.91l.617-2.47A7.47 7.47 0 0 1 2.5 10 7.5 7.5 0 0 1 10 2.5Zm.5 4a.5.5 0 0 0-1 0V9.5h-3a.5.5 0 0 0 0 1h3v3a.5.5 0 0 0 1 0v-3h3a.5.5 0 0 0 0-1h-3v-3Z"/></symbol>
+    <symbol id="i-call" viewBox="0 0 20 20"><path fill="currentColor" d="M4.06 2.92a2.5 2.5 0 0 1 3.834.323l1.107 1.66a2.5 2.5 0 0 1-.302 3.155l-.846.846a.5.5 0 0 0-.106.554c.428 1.04 1.06 1.985 1.84 2.766.78.78 1.725 1.412 2.765 1.84a.5.5 0 0 0 .554-.106l.846-.846a2.5 2.5 0 0 1 3.155-.302l1.66 1.107a2.5 2.5 0 0 1 .324 3.834l-.789.79a3.5 3.5 0 0 1-3.658.808c-3.182-1.18-6.043-3.05-8.421-5.428C3.65 11.543 1.78 8.682.6 5.5a3.5 3.5 0 0 1 .808-3.658l.79-.79Z"/></symbol>
+    <symbol id="i-feedback" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2a8 8 0 0 0-7.41 11.04l-.55 2.74a.75.75 0 0 0 .91.91l2.74-.55A8 8 0 1 0 10 2Zm-2.5 8.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm5 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 20 20"><path fill="currentColor" d="M8.5 3a5.5 5.5 0 0 1 4.227 9.02l4.127 4.127a.75.75 0 0 1-1.06 1.06l-4.127-4.127A5.5 5.5 0 1 1 8.5 3Zm0 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 20 20"><path fill="currentColor" d="m4.4 4.55.07-.08a.75.75 0 0 1 .98-.07l.08.07L10 8.94l4.47-4.47a.75.75 0 1 1 1.06 1.06L11.06 10l4.47 4.47a.75.75 0 0 1 .07.98l-.07.08a.75.75 0 0 1-.98.07l-.08-.07L10 11.06l-4.47 4.47a.75.75 0 1 1-1.06-1.06L8.94 10 4.47 5.53a.75.75 0 0 1-.07-.98l.07-.08Z"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 20 20"><path fill="currentColor" d="M3.5 5a.5.5 0 0 1 .5-.5h12a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.5-.5Zm6.146 4.146a.5.5 0 0 1 .708 0l2.5 2.5a.5.5 0 0 1-.708.708L10 10.207 7.854 12.354a.5.5 0 1 1-.708-.708l2.5-2.5Z"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 20 20"><path fill="currentColor" d="M15.78 7.97a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 0 1-1.06 0L4.22 9.03a.75.75 0 1 1 1.06-1.06L10 12.69l4.72-4.72a.75.75 0 0 1 1.06 0Z"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 20 20"><path fill="currentColor" d="M7.97 4.22a.75.75 0 0 1 1.06 0l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06L12.69 10 7.97 5.28a.75.75 0 0 1 0-1.06Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 6a.75.75 0 0 1 .75.75v4.5a.75.75 0 0 1-1.5 0v-4.5A.75.75 0 0 1 10 8Zm0-3a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 20 20"><path fill="currentColor" d="M14.5 2a.5.5 0 0 1 .473.34l.694 2.057 2.057.694a.5.5 0 0 1 0 .947l-2.057.694-.694 2.057a.5.5 0 0 1-.946 0l-.694-2.057-2.057-.694a.5.5 0 0 1 0-.947l2.057-.694.694-2.057A.5.5 0 0 1 14.5 2ZM8 5a.75.75 0 0 1 .713.519l1.18 3.588 3.587 1.18a.75.75 0 0 1 0 1.426l-3.587 1.18-1.18 3.588a.75.75 0 0 1-1.426 0l-1.18-3.588-3.587-1.18a.75.75 0 0 1 0-1.426l3.587-1.18 1.18-3.588A.75.75 0 0 1 8 5Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 20 20"><path fill="currentColor" d="M3.4 2.06a.75.75 0 0 0-.99.93l2.27 6.26h6.32a.5.5 0 1 1 0 1H4.68L2.41 16.51a.75.75 0 0 0 .99.93l14-7.18a.75.75 0 0 0 0-1.33L3.4 2.06Z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2.5A2.5 2.5 0 0 1 12.5 5v4a2.5 2.5 0 0 1-5 0V5A2.5 2.5 0 0 1 10 2.5ZM5 9a.5.5 0 0 1 1 0 4 4 0 0 0 8 0 .5.5 0 0 1 1 0 5 5 0 0 1-4.5 4.975V16.5h2a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1h2v-2.525A5 5 0 0 1 5 9Z"/></symbol>
+    <symbol id="i-attach" viewBox="0 0 20 20"><path fill="currentColor" d="M9.71 2.79a4 4 0 0 1 5.66 5.66l-7.78 7.78a2.5 2.5 0 1 1-3.54-3.54l7.43-7.42a1 1 0 0 1 1.41 1.41l-7.42 7.43a.5.5 0 0 0 .7.7l7.79-7.78a2 2 0 1 0-2.83-2.83l-7.78 7.78a3.5 3.5 0 0 0 4.95 4.95l7.42-7.42a.5.5 0 0 1 .71.7l-7.42 7.43a4.5 4.5 0 0 1-6.37-6.36l7.78-7.79Z"/></symbol>
+    <symbol id="i-checkmark" viewBox="0 0 20 20"><path fill="currentColor" d="M16.78 5.78a.75.75 0 0 0-1.06-1.06L8 12.44 4.28 8.72a.75.75 0 1 0-1.06 1.06l4.25 4.25a.75.75 0 0 0 1.06 0l8.25-8.25Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 20 20"><path fill="currentColor" d="M10.97 4.47a.75.75 0 0 1 1.06 0l5 5a.75.75 0 0 1 0 1.06l-5 5a.75.75 0 1 1-1.06-1.06l3.72-3.72H3.75a.75.75 0 0 1 0-1.5h10.94l-3.72-3.72a.75.75 0 0 1 0-1.06Z"/></symbol>
+    <symbol id="i-arrow-rotate" viewBox="0 0 20 20"><path fill="currentColor" d="M3.5 10a6.5 6.5 0 0 1 11.62-4H13a.75.75 0 0 0 0 1.5h3.75a.75.75 0 0 0 .75-.75V3a.75.75 0 0 0-1.5 0v1.62A8 8 0 0 0 2 10a.75.75 0 0 0 1.5 0Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 20 20"><path fill="currentColor" d="M3.5 5A1.5 1.5 0 0 0 2 6.5v7A1.5 1.5 0 0 0 3.5 15h13a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 16.5 5h-13Zm.3 1.5h12.4l-6.2 4.65L3.8 6.5Zm-.3 1.06 6.1 4.575a.5.5 0 0 0 .6 0L16.5 7.56V13.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V7.56Z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 20 20"><path fill="currentColor" d="M14.5 9.5a4.5 4.5 0 0 0-8.94-.78A3.5 3.5 0 0 0 6 15.5h2.5v-3H7a.5.5 0 0 1-.35-.85l3-3a.5.5 0 0 1 .7 0l3 3A.5.5 0 0 1 13 12.5h-1.5v3h3a3.5 3.5 0 0 0 0-7Z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 20 20"><path fill="currentColor" d="M5.5 2A2.5 2.5 0 0 0 3 4.5v11A2.5 2.5 0 0 0 5.5 18h9a2.5 2.5 0 0 0 2.5-2.5V8.207a1.5 1.5 0 0 0-.44-1.06l-4.708-4.708A1.5 1.5 0 0 0 10.793 2H5.5Zm5.5 1.5v3.75A1.75 1.75 0 0 0 12.75 9H15.5v6.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H11Z"/></symbol>
+    <symbol id="i-thumb-up" viewBox="0 0 20 20"><path fill="currentColor" d="M10.193 2.07a1.75 1.75 0 0 1 3.05 1.65l-.81 2.78h3.42a2.25 2.25 0 0 1 2.2 2.72l-1.25 6A2.25 2.25 0 0 1 14.6 17h-7.6A2.5 2.5 0 0 1 4.5 14.5v-5A2.5 2.5 0 0 1 7 7h.51l2.683-4.93ZM3 9.5A1.5 1.5 0 0 1 4.5 8H5v9h-.5A1.5 1.5 0 0 1 3 15.5v-6Z"/></symbol>
+    <symbol id="i-thumb-down" viewBox="0 0 20 20"><path fill="currentColor" d="M9.807 17.93a1.75 1.75 0 0 1-3.05-1.65l.81-2.78H4.147a2.25 2.25 0 0 1-2.2-2.72l1.25-6A2.25 2.25 0 0 1 5.4 3h7.6A2.5 2.5 0 0 1 15.5 5.5v5A2.5 2.5 0 0 1 13 13h-.51l-2.683 4.93ZM17 10.5A1.5 1.5 0 0 1 15.5 12H15V3h.5A1.5 1.5 0 0 1 17 4.5v6Z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 20 20"><path fill="currentColor" d="M17.2 3.8a2.73 2.73 0 0 0-3.86 0L3.41 13.73a2 2 0 0 0-.53.92l-.86 3.21a.5.5 0 0 0 .61.61l3.21-.86a2 2 0 0 0 .92-.53L16.7 7.16a2.73 2.73 0 0 0 .5-3.36Z"/></symbol>
+    <symbol id="i-people" viewBox="0 0 20 20"><path fill="currentColor" d="M14 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-3.5 1A1.5 1.5 0 0 0 1 10.5v.5A4 4 0 0 0 5 15c.346 0 .68-.045 1-.13A4.01 4.01 0 0 1 5 12v-.5c0-.93.36-1.78.95-2.41A2.5 2.5 0 0 0 5 9H2.5Zm12 0c-.36 0-.7.05-1.04.14A4.99 4.99 0 0 1 15 11.5v.5c0 .94-.27 1.83-.74 2.58A4 4 0 0 0 19 11v-.5A1.5 1.5 0 0 0 17.5 9H14Zm-6.5 0A1.5 1.5 0 0 0 6 10.5v.5a4 4 0 1 0 8 0v-.5A1.5 1.5 0 0 0 12.5 9h-5Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.75a.75.75 0 0 1 .31.067l5.7 2.59A1.75 1.75 0 0 1 17 5.99V10c0 4.21-2.88 7.36-6.74 8.21a1.25 1.25 0 0 1-.52 0C5.88 17.36 3 14.21 3 10V5.99c0-.69.4-1.31 1-1.58l5.69-2.59A.75.75 0 0 1 10 1.75Z"/></symbol>
+    <symbol id="i-files" viewBox="0 0 20 20"><path fill="currentColor" d="M4 5.5A2.5 2.5 0 0 1 6.5 3h3.59A2.5 2.5 0 0 1 12.85 4l3.4 3.4A2.5 2.5 0 0 1 17 9.16v6.34A2.5 2.5 0 0 1 14.5 18h-8A2.5 2.5 0 0 1 4 15.5v-10Z"/></symbol>
+    <symbol id="i-news" viewBox="0 0 20 20"><path fill="currentColor" d="M3 5.5A2.5 2.5 0 0 1 5.5 3h7A2.5 2.5 0 0 1 15 5.5v9a1.5 1.5 0 0 0 3 0V8a.5.5 0 0 1 1 0v6.5a2.5 2.5 0 0 1-5 0v-9a1.5 1.5 0 0 0-1.5-1.5h-7A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17h8a.5.5 0 0 1 0 1h-8A2.5 2.5 0 0 1 3 15.5v-10Z"/></symbol>
+    <symbol id="i-link-ext" viewBox="0 0 20 20"><path fill="currentColor" d="M12.5 3a.5.5 0 0 0 0 1h2.79l-6.65 6.65a.5.5 0 0 0 .71.7L16 4.71v2.79a.5.5 0 0 0 1 0v-4a.5.5 0 0 0-.5-.5h-4Z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 2.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 2.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 20 20"><path fill="currentColor" d="M10 2a1 1 0 0 1 1 1v1h2.5A2.5 2.5 0 0 1 16 6.5v6a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 12.5v-6A2.5 2.5 0 0 1 6.5 4H9V3a1 1 0 0 1 1-1ZM8 8.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2ZM2.5 9a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2a.5.5 0 0 1 .5-.5Zm15 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2a.5.5 0 0 1 .5-.5ZM7 17a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5Z"/></symbol>
+    <symbol id="i-light" viewBox="0 0 20 20"><path fill="currentColor" d="M10 1.5a6 6 0 0 0-3.6 10.79c.36.27.6.69.6 1.14V14a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-.57c0-.45.24-.87.6-1.14A6 6 0 0 0 10 1.5ZM8 16.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1H8Z"/></symbol>
+  </defs>
+</svg>
+<template id="tpl-typing">
+  <div class="msg ai" data-typing>
+    <div class="av"><svg width="14" height="14"><use href="#i-sparkle"/></svg></div>
+    <div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>
+  </div>
+</template>
+
+<!-- ═══════════ Global header ═══════════ -->
+<header class="gheader" role="banner">
+  <div class="brand">Engage Center</div>
+  <div class="gright">
+    <button class="icon-btn" title="Notifications"><svg width="18" height="18"><use href="#i-bell"/></svg></button>
+    <button class="icon-btn" title="Settings"><svg width="18" height="18"><use href="#i-settings"/></svg></button>
+    <button class="icon-btn" title="Help"><svg width="18" height="18"><use href="#i-help"/></svg></button>
+    <div class="user-chip">
+      <div class="who">
+        <b>Admin@planya.la</b>
+        <span>PLANYA (PLANYA.LA)</span>
+      </div>
+      <div class="avatar">A</div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <!-- ═══════════ Left navigation ═══════════ -->
+  <nav class="nav" aria-label="Engage Center navigation">
+    <div class="search">
+      <input type="search" placeholder="Search" aria-label="Search" />
+      <span class="x" title="Clear"><svg width="14" height="14"><use href="#i-close"/></svg></span>
+      <span class="x" title="Collapse"><svg width="14" height="14"><use href="#i-collapse"/></svg></span>
+    </div>
+    <ul>
+      <li class="item"><svg width="16" height="16"><use href="#i-home"/></svg>Home</li>
+
+      <li class="group">
+        <div class="item" data-toggle><svg width="16" height="16"><use href="#i-question-circle"/></svg>Support<svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg></div>
+        <ul class="sub">
+          <li class="item active"><svg width="16" height="16"><use href="#i-question-circle"/></svg>Help + Support</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-doc"/></svg>Support Requests</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-target"/></svg>Support Insights</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-shield"/></svg>Access IDs</li>
+        </ul>
+      </li>
+
+      <li class="group">
+        <div class="item" data-toggle><svg width="16" height="16"><use href="#i-files"/></svg>Resources<svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg></div>
+        <ul class="sub">
+          <li class="item"><svg width="16" height="16"><use href="#i-files"/></svg>Shared Files</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-people"/></svg>Customer Activity</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-news"/></svg>Newsletter</li>
+        </ul>
+      </li>
+
+      <li class="group collapsed">
+        <div class="item" data-toggle><svg width="16" height="16"><use href="#i-light"/></svg>Learning<svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg></div>
+        <ul class="sub"><li class="item">Catalog</li></ul>
+      </li>
+
+      <li class="group">
+        <div class="item" data-toggle><svg width="16" height="16"><use href="#i-shield"/></svg>IT Health<svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg></div>
+        <ul class="sub">
+          <li class="item"><svg width="16" height="16"><use href="#i-target"/></svg>Assessments Overview</li>
+        </ul>
+      </li>
+
+      <li class="group">
+        <div class="item" data-toggle><svg width="16" height="16"><use href="#i-people"/></svg>User Management<svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg></div>
+        <ul class="sub">
+          <li class="item"><svg width="16" height="16"><use href="#i-people"/></svg>Users</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-people"/></svg>Groups</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-call"/></svg>Reactive Services</li>
+        </ul>
+      </li>
+
+      <li class="group">
+        <div class="item" data-toggle><svg width="16" height="16"><use href="#i-settings"/></svg>Settings<svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg></div>
+        <ul class="sub">
+          <li class="item"><svg width="16" height="16"><use href="#i-people"/></svg>My Profile</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-doc"/></svg>Manage Agreements</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-sparkle"/></svg>Features</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-news"/></svg>Newsletter Settings</li>
+          <li class="item"><svg width="16" height="16"><use href="#i-link-ext"/></svg>External Resources</li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ═══════════ Main content ═══════════ -->
+  <main class="content" role="main">
+    <div class="breadcrumb">
+      <a href="#">Home</a><span class="sep">›</span><a href="#">Engage Center</a>
+    </div>
+    <div class="page-title">
+      <span class="t"><svg width="22" height="22" style="color:var(--ec-blue)"><use href="#i-question-circle"/></svg>
+        Engage Center <span class="sub">| Help + Support</span>
+      </span>
+      <button class="icon-btn close" title="Close" style="color:var(--ec-n90)"><svg width="16" height="16"><use href="#i-close"/></svg></button>
+    </div>
+
+    <div class="subtools">
+      <div class="viewing">Currently viewing <b>AADContoso</b> <a href="#">(change)</a></div>
+      <a class="tool"><svg width="14" height="14"><use href="#i-chat-add"/></svg>Start a new conversation</a>
+      <a class="tool"><svg width="14" height="14"><use href="#i-call"/></svg>Phone support</a>
+      <a class="tool"><svg width="14" height="14"><use href="#i-feedback"/></svg>Give feedback</a>
+      <div class="ai-toggle">
+        <fluent-switch id="aiToggle" checked>
+          <span slot="checked-message">Support AI Assistant on</span>
+          <span slot="unchecked-message">Support AI Assistant off</span>
+        </fluent-switch>
+      </div>
+    </div>
+
+    <div class="notice">
+      <svg width="16" height="16" style="color:var(--ec-blue)"><use href="#i-info"/></svg>
+      More languages are now available for your support experience. Visit this
+      <a href="#">localization guide</a> or go directly to <a href="#">change your language</a>.
+      <span class="x" title="Dismiss" onclick="this.parentElement.remove()"><svg width="14" height="14"><use href="#i-close"/></svg></span>
+    </div>
+
+    <div class="main">
+
+      <!-- ═══════ Pizza Tracker ═══════ -->
+      <section class="tracker" aria-label="Support resolution progress">
+        <div class="row">
+          <h3><svg width="16" height="16" style="color:var(--ec-blue)"><use href="#i-sparkle"/></svg>Your resolution journey</h3>
+          <span class="pct" id="trackerPct">Step 1 of 5 · 0% complete</span>
+        </div>
+        <div class="stepper" id="stepper">
+          <div class="bar" id="stepperBar" style="width:0%"></div>
+          <div class="step active" data-step="0">
+            <div class="dot">1</div>
+            <div class="label">Start</div>
+            <div class="sub">Describe your issue</div>
+          </div>
+          <div class="step" data-step="1">
+            <div class="dot">2</div>
+            <div class="label">Identify</div>
+            <div class="sub">AI infers product &amp; category</div>
+          </div>
+          <div class="step" data-step="2">
+            <div class="dot">3</div>
+            <div class="label">Troubleshoot</div>
+            <div class="sub">Guided self-help</div>
+          </div>
+          <div class="step" data-step="3">
+            <div class="dot">4</div>
+            <div class="label">Resolve</div>
+            <div class="sub">Confirm or escalate</div>
+          </div>
+          <div class="step" data-step="4">
+            <div class="dot">5</div>
+            <div class="label">Done</div>
+            <div class="sub">Closed or case created</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ Chat experience + sticky context panel ═══════ -->
+      <div class="workspace">
+
+        <section class="chat-card" id="chatCard">
+          <header class="chat-head">
+            <div class="ai-avatar"><svg width="18" height="18"><use href="#i-sparkle"/></svg></div>
+            <div class="t">
+              <b>Support AI Assistant <span style="font-weight:400;color:var(--ec-n60)">(Preview)</span></b>
+            </div>
+            <div class="actions" style="margin-left:auto">
+              <button class="icon-btn" title="Restart conversation" onclick="resetFlow()" style="color:var(--ec-n90)"><svg width="16" height="16"><use href="#i-arrow-rotate"/></svg></button>
+              <button class="icon-btn" title="Feedback" style="color:var(--ec-n90)"><svg width="16" height="16"><use href="#i-feedback"/></svg></button>
+            </div>
+          </header>
+
+          <div class="chat-body" id="chatBody"></div>
+
+          <div class="composer">
+            <div class="row">
+              <button class="icon-btn" title="Attach diagnostic file" style="color:var(--ec-n60)"><svg width="18" height="18"><use href="#i-attach"/></svg></button>
+              <textarea id="composerInput" rows="1" placeholder="Describe your issue in natural language…"></textarea>
+              <button class="icon-btn" title="Voice" style="color:var(--ec-n60)"><svg width="18" height="18"><use href="#i-mic"/></svg></button>
+              <button class="send" id="sendBtn" title="Send" aria-label="Send message"><svg width="14" height="14"><use href="#i-send"/></svg></button>
+            </div>
+            <div class="hint">
+              <span>Press <b>Enter</b> to send · <b>Shift+Enter</b> for new line</span>
+              <span>AI responses may include inaccuracies — verify before acting.</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ─────────────── State & step tracker ─────────────── */
+const STEPS = ['start','identify','troubleshoot','resolve','done'];
+let currentStep = 0;
+
+/* Conversation context — the AI's working memory.
+   Surfaced live in the right-hand Context panel. */
+const ctx = {
+  attrs:   {},   // {Environment, Product, Category, Issue, Severity …} + .confirmed bool
+  signals: [],   // [{kind:'user'|'diag'|'confirmed', text, when}]
+  confidence: 0, // 0–100
+};
+
+function nowStr(){
+  const d = new Date();
+  return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+function addSignal(kind, text){
+  ctx.signals.push({kind, text, when: nowStr()});
+  renderContext(/*animateLast*/ true);
+}
+function setAttrs(obj, confirmed=false){
+  Object.entries(obj).forEach(([k,v])=>{ ctx.attrs[k] = {value:v, confirmed}; });
+  renderContext();
+}
+function confirmAttr(key){
+  if (ctx.attrs[key]) { ctx.attrs[key].confirmed = true; renderContext(); }
+}
+function setConfidence(n){ ctx.confidence = Math.max(0,Math.min(100,n)); renderContext(); }
+
+function renderContext(animateLast){
+  // Context panel removed in v4 — no-op render.
+  if (!document.getElementById('ctxAttrs')) return;
+  const wrap = document.getElementById('ctxAttrs');
+  const keys = Object.keys(ctx.attrs);
+  document.getElementById('attrCount').textContent = keys.length;
+  if (!keys.length) {
+    wrap.innerHTML = '<div class="ctx-empty">Start a conversation to capture context.</div>';
+  } else {
+    wrap.innerHTML = keys.map(k=>`
+      <div class="ctx-attr ${ctx.attrs[k].confirmed?'confirmed':''}">
+        <span class="k">${k}</span>
+        <span class="v">${ctx.attrs[k].value}</span>
+        <span class="edit" title="Edit"><svg width="12" height="12"><use href="#i-edit"/></svg></span>
+      </div>`).join('');
+  }
+  // signals
+  const tl = document.getElementById('ctxTimeline');
+  document.getElementById('sigCount').textContent = ctx.signals.length;
+  if (!ctx.signals.length){
+    tl.innerHTML = '<div class="ctx-empty">No signals yet.</div>';
+  } else {
+    tl.innerHTML = ctx.signals.map((s,i)=>`
+      <div class="tl-item ${s.kind} ${animateLast && i===ctx.signals.length-1 ? 'new' : ''}">
+        ${s.text} <span class="when">· ${s.when}</span>
+      </div>`).join('');
+  }
+  // confidence
+  document.getElementById('confBar').style.width = ctx.confidence + '%';
+  document.getElementById('confPct').textContent = ctx.confidence + '%';
+  document.getElementById('confLabel').textContent =
+    ctx.confidence === 0 ? 'Not enough context yet'
+    : ctx.confidence < 50 ? 'Gathering details…'
+    : ctx.confidence < 80 ? 'Narrowing it down'
+    : ctx.confidence < 95 ? 'High confidence in root cause'
+    : 'Ready to resolve';
+}
+
+const stepEls = () => document.querySelectorAll('#stepper .step');
+const bar     = document.getElementById('stepperBar');
+const pctLbl  = document.getElementById('trackerPct');
+
+function setStep(idx){
+  currentStep = idx;
+  stepEls().forEach((el,i)=>{
+    el.classList.toggle('done', i < idx);
+    el.classList.toggle('active', i === idx);
+    el.querySelector('.dot').innerHTML = i < idx
+      ? '<svg width="14" height="14"><use href="#i-checkmark"/></svg>'
+      : (i+1);
+  });
+  // progress bar: 0 / 25 / 50 / 75 / 100 (within 88% rail)
+  const pct = idx === 0 ? 0 : (idx/(STEPS.length-1))*100;
+  bar.style.width = (pct * 0.88) + '%';
+  pctLbl.textContent = `Step ${idx+1} of ${STEPS.length} · ${Math.round(pct)}% complete`;
+}
+
+/* allow review of previous steps */
+stepEls().forEach((el,i)=>{
+  el.addEventListener('click',()=>{
+    if (i <= currentStep) renderForStep(i, /*review*/ true);
+  });
+});
+
+/* ─────────────── Chat helpers ─────────────── */
+const chatBody = document.getElementById('chatBody');
+const tplTyping = document.getElementById('tpl-typing');
+
+function el(html){
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return d.firstElementChild;
+}
+function scroll(){ chatBody.scrollTop = chatBody.scrollHeight; }
+
+function addUser(text){
+  const m = el(`
+    <div class="msg user">
+      <div class="av">JM</div>
+      <div class="bubble">${escapeHtml(text)}</div>
+    </div>`);
+  chatBody.appendChild(m); scroll();
+}
+function addAI(html){
+  const m = el(`
+    <div class="msg ai">
+      <div class="av"><svg width="14" height="14"><use href="#i-sparkle"/></svg></div>
+      <div class="bubble">${html}</div>
+    </div>`);
+  chatBody.appendChild(m); scroll();
+  return m;
+}
+function showTyping(){
+  const n = tplTyping.content.firstElementChild.cloneNode(true);
+  chatBody.appendChild(n); scroll();
+  return n;
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* Promise-based "AI replies after typing" */
+function aiSay(html, delay=900){
+  return new Promise(res=>{
+    const t = showTyping();
+    setTimeout(()=>{ t.remove(); const node = addAI(html); res(node); }, delay);
+  });
+}
+
+/* ─────────────── Flows for each step ─────────────── */
+function renderForStep(idx, review=false){
+  if (!review) setStep(idx);
+
+  if (idx === 0) renderStart();
+  if (idx === 1) renderIdentify();
+  if (idx === 2) renderTroubleshoot();
+  if (idx === 3) renderResolve();
+  if (idx === 4) renderDone();
+}
+
+/* ─────────────── Scenario library (on-prem Microsoft focus) ───────────────
+   Each scenario declares a maturity level the AI infers from the prompt:
+     • vague    → AI asks clarifying questions before identifying
+     • medium   → AI confirms environment, then proceeds
+     • detailed → AI jumps straight to targeted troubleshooting
+*/
+const SCENARIOS = {
+  vague_login: {
+    maturity:'vague',
+    title:'Users can\u2019t log in',
+    // no inferred details yet — must interview the user
+    clarifiers:[
+      { q:'Where are users trying to sign in?',
+        opts:['On-prem domain-joined workstation','Windows Server / RDP','Hybrid (on-prem AD + Entra ID)','Cloud only (Entra ID / M365)'] },
+      { q:'How many users are affected?',
+        opts:['1 user','A few users in one site','Whole OU / department','All users / company-wide'] },
+      { q:'What error message or behavior do they see?',
+        opts:['"The username or password is incorrect"','"The trust relationship between this workstation and the primary domain failed"','Account locked out','Sign-in just hangs','Not sure'] }
+    ],
+    // After interview, AI resolves into this inferred profile
+    inferred:{ product:'Active Directory Domain Services', category:'Authentication', issue:'Domain sign-in failures', severity:'B — Moderate', confidence:84, env:'Hybrid (on-prem AD + Entra Connect)' },
+    playbook:'ad_auth'
+  },
+  medium_adauth: {
+    maturity:'medium',
+    title:'Active Directory authentication failure',
+    clarifiers:[
+      { q:'Is this on-prem Windows Server AD DS, or Entra ID (cloud)?',
+        opts:['On-prem AD DS','Entra ID','Hybrid — both'] },
+      { q:'When did it start?',
+        opts:['In the last hour','Today','After a recent patch / reboot','Unknown'] }
+    ],
+    inferred:{ product:'Active Directory Domain Services', category:'Authentication / Kerberos', issue:'AD authentication failures', severity:'B — Moderate', confidence:92, env:'On-prem Windows Server 2022 AD DS' },
+    playbook:'ad_auth'
+  },
+  detailed_replication: {
+    maturity:'detailed',
+    title:'AD replication not working between domain controllers',
+    clarifiers:[], // skip — go straight to troubleshooting
+    inferred:{ product:'Active Directory Domain Services', category:'Replication', issue:'Inbound replication failing between DCs (event 1865 / 1311)', severity:'A — Critical', confidence:97, env:'On-prem Windows Server 2022, 2 sites, 4 DCs' },
+    playbook:'ad_replication'
+  },
+  detailed_dns: {
+    maturity:'detailed',
+    title:'DNS server not resolving _msdcs records, clients failing GPO',
+    clarifiers:[],
+    inferred:{ product:'Windows Server DNS', category:'Name resolution', issue:'_msdcs SRV records missing on secondary DNS, GPO &amp; logon failures', severity:'A — Critical', confidence:95, env:'On-prem Windows Server 2019 DNS, AD-integrated zones' },
+    playbook:'dns_srv'
+  },
+  medium_gpo: {
+    maturity:'medium',
+    title:'Group Policy not applying to workstations',
+    clarifiers:[
+      { q:'Does <code>gpresult /h</code> show the policy as "Denied" or "Filtering: Not Applied"?',
+        opts:['Denied (Security)','Filtering: Not Applied (Empty)','Not in the list at all','I haven\u2019t run gpresult yet'] }
+    ],
+    inferred:{ product:'Group Policy / Active Directory', category:'Policy processing', issue:'GPOs not applying to target OU', severity:'C — Minor', confidence:88, env:'On-prem AD, Windows 11 clients' },
+    playbook:'gpo'
+  },
+  vague_server_slow: {
+    maturity:'vague',
+    title:'Server is slow',
+    clarifiers:[
+      { q:'Which server role is affected?',
+        opts:['Domain Controller','File Server (SMB)','RDS / Session Host','Exchange Server','SQL Server','Not sure'] },
+      { q:'What does "slow" look like?',
+        opts:['High CPU','High memory','Disk latency / queueing','Network timeouts','Logons take forever'] },
+      { q:'Is it constant or intermittent?',
+        opts:['Constant since today','Spikes at certain times','Random'] }
+    ],
+    inferred:{ product:'Windows Server 2022', category:'Performance', issue:'Logon storms on Domain Controller (high LSASS CPU)', severity:'B — Moderate', confidence:79, env:'On-prem DC, 1,200 users' },
+    playbook:'perf_dc'
+  },
+  detailed_hybrid: {
+    maturity:'detailed',
+    title:'Entra Connect sync stopped — "stopped-server-down" after DC reboot',
+    clarifiers:[],
+    inferred:{ product:'Microsoft Entra Connect (AAD Connect)', category:'Hybrid identity sync', issue:'Sync cycle failing with stopped-server-down to on-prem AD', severity:'A — Critical', confidence:96, env:'Hybrid identity, Entra Connect 2.3.x on Win Server 2022' },
+    playbook:'entra_connect'
+  }
+};
+
+let activeScenario = null;     // current scenario object
+let clarifierIdx = 0;          // pointer into scenario.clarifiers
+
+/* Very small intent-classifier — maps free text → scenario key.
+   Real product would use an LLM; this gives a believable demo. */
+function classifyPrompt(text){
+  const t = text.toLowerCase();
+  if (/replicat|dcdiag|repadmin|1865|1311|knowledge consistency/.test(t))            return 'detailed_replication';
+  if (/_msdcs|srv record|dns.*(resolv|fail|missing)|name resolution/.test(t))        return 'detailed_dns';
+  if (/entra connect|aad connect|sync.*stopped|stopped-server-down|miisclient/.test(t)) return 'detailed_hybrid';
+  if (/group policy|gpo|gpresult|gpupdate/.test(t))                                  return 'medium_gpo';
+  if (/(active directory|ad).*(auth|kerberos|krb|sign-?in|logon)/.test(t))           return 'medium_adauth';
+  if (/slow|performance|cpu|memory|latency|hang/.test(t))                            return 'vague_server_slow';
+  if (/can'?t (log|sign).*in|cannot (log|sign).*in|users? can'?t log/.test(t))       return 'vague_login';
+  if (/log\s*in|sign\s*in|password|locked out/.test(t))                              return 'vague_login';
+  // default: treat as vague login-ish
+  return 'vague_login';
+}
+
+/* Step 0 — Start / Landing */
+function renderStart(){
+  chatBody.innerHTML = '';
+  activeScenario = null; clarifierIdx = 0;
+  // reset context
+  ctx.attrs = {}; ctx.signals = []; ctx.confidence = 0;
+  renderContext();
+  addAI(`
+    Hi! I\u2019m your Support AI Assistant. Tell me what\u2019s happening \u2014 in your own words \u2014 and I\u2019ll help you
+    <b>troubleshoot</b>, find the right <b>guidance</b>, or open a <b>support case</b> on your behalf.
+        <div style="margin-top:14px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ec-n60);font-weight:600">Try a starter prompt</div>
+    <div class="prompt-chips" id="promptChips">
+      <button class="prompt-chip" data-p="Users can't log in" title="Vague \u2014 AI will ask clarifying questions">
+        <svg width="14" height="14"><use href="#i-people"/></svg>Users can\u2019t log in
+        <span style="margin-left:4px;font-size:10px;color:var(--ec-n60)">vague</span>
+      </button>
+      <button class="prompt-chip" data-p="Server is slow" title="Vague">
+        <svg width="14" height="14"><use href="#i-target"/></svg>Server is slow
+        <span style="margin-left:4px;font-size:10px;color:var(--ec-n60)">vague</span>
+      </button>
+      <button class="prompt-chip" data-p="Active Directory authentication failure on our on-prem domain" title="Medium detail">
+        <svg width="14" height="14"><use href="#i-shield"/></svg>AD authentication failure
+        <span style="margin-left:4px;font-size:10px;color:var(--ec-n60)">medium</span>
+      </button>
+      <button class="prompt-chip" data-p="Group Policy is not applying to my Windows 11 workstations in the Finance OU" title="Medium detail">
+        <svg width="14" height="14"><use href="#i-files"/></svg>GPO not applying
+        <span style="margin-left:4px;font-size:10px;color:var(--ec-n60)">medium</span>
+      </button>
+      <button class="prompt-chip" data-p="AD replication not working between domain controllers DC01 (HQ site) and DC03 (DR site). repadmin /showrepl reports last success was 36 hours ago, event 1865 and 1311 on DC01." title="Detailed \u2014 AI will go straight to targeted troubleshooting">
+        <svg width="14" height="14"><use href="#i-arrow-rotate"/></svg>AD replication failing between DCs
+        <span style="margin-left:4px;font-size:10px;color:var(--ec-n60)">detailed</span>
+      </button>
+      <button class="prompt-chip" data-p="DNS server not resolving _msdcs SRV records, clients failing GPO processing and slow logons on the on-prem AD-integrated zone" title="Detailed">
+        <svg width="14" height="14"><use href="#i-target"/></svg>DNS not resolving _msdcs
+        <span style="margin-left:4px;font-size:10px;color:var(--ec-n60)">detailed</span>
+      </button>
+      <button class="prompt-chip" data-p="Entra Connect sync stopped working with 'stopped-server-down' error after a DC reboot last night — staging mode is off, hybrid identity, AAD Connect 2.3" title="Detailed">
+        <svg width="14" height="14"><use href="#i-link-ext"/></svg>Entra Connect sync stopped
+        <span style="margin-left:4px;font-size:10px;color:var(--ec-n60)">detailed</span>
+      </button>
+    </div>
+    <span class="small">Or just type your question below \u2014 even something as short as \u201cusers can\u2019t log in\u201d works.</span>
+  `);
+  document.querySelectorAll('#promptChips .prompt-chip').forEach(b=>{
+    b.addEventListener('click',()=>{
+      composerInput.value = b.dataset.p;
+      sendMessage();
+    });
+  });
+}
+
+/* Step 1 — Identify. Branches based on prompt maturity:
+     • detailed  → confirm rich inferred profile, offer to skip ahead
+     • medium    → confirm partial inference + ask 1\u20132 short clarifiers
+     • vague     → no inference yet, conduct a short \u201cinterview\u201d
+*/
+async function renderIdentify(){
+  if (!activeScenario) return;
+  const s = activeScenario;
+
+  // Seed context with what we already know from the prompt classification.
+  if (s.maturity === 'detailed') {
+    setAttrs({
+      'Environment': s.inferred.env,
+      'Product':     s.inferred.product,
+      'Category':    s.inferred.category,
+      'Issue':       s.inferred.issue,
+      'Severity':    s.inferred.severity
+    }, /*confirmed*/ false);
+    setConfidence(s.inferred.confidence);
+    addSignal('confirmed', `Detailed prompt parsed — <b>${s.inferred.product}</b> / ${s.inferred.category}`);
+    await aiSay(renderInferredCard(s, s.inferred.confidence, 'detailed'), 1100);
+    return;
+  }
+  if (s.maturity === 'medium') {
+    setAttrs({ 'Product': s.inferred.product, 'Category': s.inferred.category }, false);
+    setConfidence(55);
+    addSignal('user', `Issue classified as <b>${s.title.toLowerCase()}</b>`);
+    await aiSay(`Got it — sounds like an <b>${escapeHtml(s.title.toLowerCase())}</b>. I have a partial picture; a couple of quick questions will sharpen it.`, 900);
+    clarifierIdx = 0; askNextClarifier(); return;
+  }
+  // vague
+  setConfidence(20);
+  addSignal('user', `Vague prompt received — starting interview`);
+  await aiSay(`
+    Thanks for flagging this. “<i>${escapeHtml(s.title)}</i>” can mean a lot of different things — let me ask a few quick questions so I route you to the right fix instead of guessing.
+    <div style="margin-top:6px;font-size:12px;color:var(--ec-n60)">I’ll keep it to 2–3 questions, multiple choice where possible.</div>
+  `, 900);
+  clarifierIdx = 0; askNextClarifier();
+}
+
+/* Renders the inferred-details card (chips + confidence + actions) */
+let _inferredCardSeq = 0;
+function renderInferredCard(s, conf, tone){
+  const i = s.inferred;
+  const cardId = 'inf-' + (++_inferredCardSeq);
+  // stash current values on window so the editor can read them by id
+  window._inferred = window._inferred || {};
+  window._inferred[cardId] = { product:i.product, category:i.category, issue:i.issue, conf };
+  const heading = tone === 'detailed'
+    ? `You gave me enough detail to skip the interview \u2014 here\u2019s what I picked up:`
+    : `Here\u2019s what I have so far:`;
+  return `
+    ${heading}
+    <div class="inferred" id="${cardId}">
+      <div class="title">AI-inferred details <span style="float:right;color:var(--ec-blue);font-weight:600">${conf}% confidence</span></div>
+      <div class="chips">
+        <span class="chip editable" title="Click to edit" onclick="editInferred('${cardId}')">Product: <b>${escapeHtml(i.product)}</b><svg class="edit" width="12" height="12"><use href="#i-edit"/></svg></span>
+        <span class="chip editable" title="Click to edit" onclick="editInferred('${cardId}')">Category: <b>${escapeHtml(i.category)}</b><svg class="edit" width="12" height="12"><use href="#i-edit"/></svg></span>
+        <span class="chip editable" title="Click to edit" onclick="editInferred('${cardId}')">Issue: <b>${escapeHtml(i.issue)}</b><svg class="edit" width="12" height="12"><use href="#i-edit"/></svg></span>
+      </div>
+      <div style="font-size:12px;color:var(--ec-n60)">Tap any chip to refine. Did I get this right?</div>
+      <div class="actions-row">
+        <button class="action-btn primary" onclick="renderForStep(2)">
+          <svg width="14" height="14"><use href="#i-checkmark"/></svg>Yes \u2014 start troubleshooting
+        </button>
+        <button class="action-btn" onclick="editInferred('${cardId}')">
+          <svg width="14" height="14"><use href="#i-edit"/></svg>Adjust details
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+/* Option lists for the Adjust-details searchable dropdowns.
+   Sourced from the scenario library + a few common extras. */
+const INFERRED_OPTIONS = {
+  product: [
+    'Active Directory Domain Services',
+    'Windows Server DNS',
+    'Group Policy / Active Directory',
+    'Windows Server 2022',
+    'Windows Server 2019',
+    'Microsoft Entra Connect (AAD Connect)',
+    'Microsoft Entra ID',
+    'Exchange Server',
+    'SharePoint Server',
+    'SQL Server',
+    'Hyper-V',
+    'Microsoft Intune',
+    'Microsoft 365',
+    'Other'
+  ],
+  category: [
+    'Authentication',
+    'Authentication / Kerberos',
+    'Replication',
+    'Name resolution',
+    'Policy processing',
+    'Performance',
+    'Hybrid identity sync',
+    'Backup &amp; restore',
+    'Networking',
+    'Security',
+    'Installation / upgrade',
+    'Licensing',
+    'Other'
+  ],
+  issue: [
+    'Domain sign-in failures',
+    'AD authentication failures',
+    'Inbound replication failing between DCs (event 1865 / 1311)',
+    '_msdcs SRV records missing on secondary DNS, GPO &amp; logon failures',
+    'GPOs not applying to target OU',
+    'Logon storms on Domain Controller (high LSASS CPU)',
+    'Sync cycle failing with stopped-server-down to on-prem AD',
+    'Slow query performance',
+    'Service won\u2019t start after reboot',
+    'Certificate expired / TLS handshake failure',
+    'Account locked out repeatedly',
+    'Other'
+  ]
+};
+
+/* Build a searchable combo widget. Returns HTML string.
+   field: 'product' | 'category' | 'issue'; idBase: cardId */
+function renderCombo(idBase, field, value){
+  const opts = INFERRED_OPTIONS[field] || [];
+  // ensure the current value appears in the option list
+  const list = value && !opts.includes(value) ? [value, ...opts] : opts;
+  const optionsHtml = list.map(o =>
+    `<div class="combo-opt" data-val="${escapeAttr(o)}">${escapeHtml(o)}</div>`
+  ).join('');
+  const id = `${idBase}-${field}`;
+  return `
+    <div class="combo" id="${id}-combo" data-field="${field}">
+      <input id="${id}" class="combo-input" type="text" autocomplete="off"
+        value="${escapeAttr(value)}" data-value="${escapeAttr(value)}"
+        placeholder="Search ${field}\u2026"
+        oninput="comboFilter('${id}-combo')"
+        onfocus="comboOpen('${id}-combo')"
+        onclick="comboOpen('${id}-combo')"
+        onkeydown="comboKeydown(event,'${id}-combo')" />
+      <svg class="combo-caret" width="12" height="12"><use href="#i-chev-down"/></svg>
+      <div class="combo-menu" onmousedown="event.preventDefault()" onclick="comboPick(event,'${id}-combo')">
+        ${optionsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function comboOpen(comboId){
+  // close any other open combos first
+  document.querySelectorAll('.combo.open').forEach(c => { if (c.id !== comboId) c.classList.remove('open'); });
+  const c = document.getElementById(comboId);
+  if (c) c.classList.add('open');
+}
+function comboClose(comboId){
+  const c = document.getElementById(comboId);
+  if (c) c.classList.remove('open');
+}
+function comboFilter(comboId){
+  const c = document.getElementById(comboId); if (!c) return;
+  c.classList.add('open');
+  const q = c.querySelector('.combo-input').value.toLowerCase().trim();
+  let any = false;
+  c.querySelectorAll('.combo-opt').forEach(o => {
+    const match = !q || o.textContent.toLowerCase().includes(q);
+    o.style.display = match ? '' : 'none';
+    if (match) any = true;
+  });
+  let empty = c.querySelector('.combo-empty');
+  if (!any){
+    if (!empty){
+      empty = document.createElement('div');
+      empty.className = 'combo-empty';
+      empty.textContent = 'No matches';
+      c.querySelector('.combo-menu').appendChild(empty);
+    }
+    empty.style.display = '';
+  } else if (empty){
+    empty.style.display = 'none';
+  }
+}
+function comboPick(e, comboId){
+  const opt = e.target.closest('.combo-opt'); if (!opt) return;
+  const c = document.getElementById(comboId); if (!c) return;
+  const val = opt.getAttribute('data-val') || opt.textContent;
+  const input = c.querySelector('.combo-input');
+  input.value = val;
+  input.dataset.value = val;
+  c.classList.remove('open');
+}
+function comboKeydown(e, comboId){
+  if (e.key === 'Escape'){ comboClose(comboId); return; }
+  if (e.key === 'Enter'){
+    e.preventDefault();
+    const c = document.getElementById(comboId); if (!c) return;
+    const first = Array.from(c.querySelectorAll('.combo-opt')).find(o => o.style.display !== 'none');
+    if (first){
+      const input = c.querySelector('.combo-input');
+      const val = first.getAttribute('data-val') || first.textContent;
+      input.value = val; input.dataset.value = val;
+      c.classList.remove('open');
+    }
+  }
+}
+// close combos on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.combo')){
+    document.querySelectorAll('.combo.open').forEach(c => c.classList.remove('open'));
+  }
+});
+
+/* Swap the inferred card into an editable form (searchable dropdowns) */
+function editInferred(cardId){
+  const card = document.getElementById(cardId);
+  if (!card) return;
+  const data = (window._inferred && window._inferred[cardId]) || { product:'', category:'', issue:'', conf:0 };
+  card.innerHTML = `
+    <div class="title">Edit details <span style="float:right;color:var(--ec-blue);font-weight:600">${data.conf}% confidence</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+      <label style="font-size:11px;font-weight:600;color:var(--ec-n90)">Product
+        ${renderCombo(cardId, 'product', data.product)}
+      </label>
+      <label style="font-size:11px;font-weight:600;color:var(--ec-n90)">Category
+        ${renderCombo(cardId, 'category', data.category)}
+      </label>
+      <label style="font-size:11px;font-weight:600;color:var(--ec-n90)">Issue
+        ${renderCombo(cardId, 'issue', data.issue)}
+      </label>
+    </div>
+    <div class="actions-row">
+      <button class="action-btn primary" onclick="saveInferred('${cardId}')">
+        <svg width="14" height="14"><use href="#i-checkmark"/></svg>Save changes
+      </button>
+      <button class="action-btn" onclick="cancelInferredEdit('${cardId}')">Cancel</button>
+    </div>
+  `;
+  const first = document.getElementById(cardId + '-product');
+  if (first) first.focus();
+}
+
+function saveInferred(cardId){
+  const product  = (document.getElementById(cardId + '-product')  || {}).value || '';
+  const category = (document.getElementById(cardId + '-category') || {}).value || '';
+  const issue    = (document.getElementById(cardId + '-issue')    || {}).value || '';
+  // update the active scenario + global context so downstream steps use new values
+  if (activeScenario && activeScenario.inferred){
+    activeScenario.inferred.product  = product;
+    activeScenario.inferred.category = category;
+    activeScenario.inferred.issue    = issue;
+  }
+  setAttrs({ 'Product': product, 'Category': category, 'Issue': issue }, true);
+  addSignal('confirmed', `User adjusted details \u2014 <b>${escapeHtml(product)}</b>`);
+  // re-render the card with the new values
+  const card = document.getElementById(cardId);
+  if (card && window._inferred && window._inferred[cardId]){
+    const conf = window._inferred[cardId].conf;
+    window._inferred[cardId] = { product, category, issue, conf };
+    card.outerHTML = renderInferredCard(
+      { inferred:{ product, category, issue } },
+      conf,
+      'after-interview'
+    );
+  }
+}
+
+function cancelInferredEdit(cardId){
+  const card = document.getElementById(cardId);
+  if (!card || !window._inferred || !window._inferred[cardId]) return;
+  const { product, category, issue, conf } = window._inferred[cardId];
+  card.outerHTML = renderInferredCard(
+    { inferred:{ product, category, issue } },
+    conf,
+    'after-interview'
+  );
+}
+
+function escapeAttr(s){ return String(s == null ? '' : s).replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* Conversational interview: one question at a time, multiple-choice chips. */
+async function askNextClarifier(){
+  const s = activeScenario;
+  if (clarifierIdx >= s.clarifiers.length){
+    // Interview complete — seed full inferred profile + capture signal
+    setAttrs({
+      'Environment': s.inferred.env,
+      'Product':     s.inferred.product,
+      'Category':    s.inferred.category,
+      'Issue':       s.inferred.issue,
+      'Severity':    s.inferred.severity
+    }, false);
+    setConfidence(s.inferred.confidence);
+    addSignal('confirmed', `Interview complete — likely <b>${s.inferred.product}</b>`);
+    await aiSay(`Perfect, that’s enough to narrow it down. ${renderInferredCard(s, s.inferred.confidence, 'after-interview')}`, 1100);
+    return;
+  }
+  const c = s.clarifiers[clarifierIdx];
+  await aiSay(`
+    <b>${c.q}</b>
+    <div class="actions-row" style="margin-top:8px">
+      ${c.opts.map((o,i)=>`<button class="action-btn" data-opt="${i}">${o}</button>`).join('')}
+      <button class="action-btn" data-opt="-1" style="opacity:.7">Skip / I’ll type it</button>
+    </div>
+  `, 700).then(node=>{
+    node.querySelectorAll('[data-opt]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const txt = btn.textContent.trim();
+        node.querySelectorAll('[data-opt]').forEach(b=>b.disabled=true);
+        btn.classList.add('primary');
+        addUser(txt);
+        addSignal('user', `Clarifier: ${escapeHtml(txt)}`);
+        setConfidence(Math.min(85, ctx.confidence + 18));
+        clarifierIdx++;
+        askNextClarifier();
+      });
+    });
+  });
+}
+
+/* ─────────────── Playbooks (on-prem troubleshooting content) ─────────────── */
+const PLAYBOOKS = {
+  ad_auth: {
+    intro:`Here\u2019s the on-prem AD authentication playbook. Most domain sign-in failures fall out at one of these checks:`,
+    steps:[
+      `On an affected workstation, run <code>nltest /sc_verify:&lt;DOMAIN&gt;</code>. If the secure channel is broken, run <code>Test-ComputerSecureChannel -Repair -Credential (Get-Credential)</code>.`,
+      `Confirm the workstation and DC clocks are within 5 minutes (Kerberos requirement): <code>w32tm /query /status</code> on both, fix with <code>w32tm /resync</code>.`,
+      `Verify the DC is reachable: <code>ping &lt;DC&gt;</code>, <code>nltest /dsgetdc:&lt;DOMAIN&gt;</code>, and that the client is using the <b>AD DNS</b> server (not a public resolver).`,
+      `Check for account lockout: <code>Get-ADUser &lt;user&gt; -Properties LockedOut, BadPwdCount, LastBadPasswordAttempt</code> on a DC.`,
+      `On the authenticating DC, review <b>Security log</b> events <b>4625</b> (sub-status code reveals root cause: 0xC0000064 bad user, 0xC000006A bad password, 0xC0000234 locked, 0xC0000133 clock skew).`
+    ],
+    articles:[
+      ['Troubleshoot domain controller logon failures','Microsoft Learn · Windows Server · 7 min'],
+      ['Kerberos errors and resolutions (KRB_AP_ERR_* / 4625 sub-status)','Microsoft Learn · 12 min'],
+      ['Repair a broken trust relationship with the domain','Microsoft Q&amp;A · Step-by-step']
+    ],
+    deeperPrompt:`Could you share which <b>4625 sub-status code</b> you see on the DC, plus the output of <code>nltest /sc_verify</code>? That will tell me if this is a secure-channel break, a Kerberos clock skew, or a stale password.`,
+    diagTool:'AD Authentication Diagnostic (collects nltest, klist, w32tm, Security log 4625)'
+  },
+  ad_replication: {
+    intro:`Replication errors between DCs are time-critical. Let\u2019s walk the standard <b>repadmin / dcdiag</b> triage:`,
+    steps:[
+      `From any DC, run <code>repadmin /replsummary</code> and <code>repadmin /showrepl * /csv | ?{$_ -match "Fail"}</code> \u2014 capture the failing source\u2192destination pairs and the error code.`,
+      `Run <code>dcdiag /test:replications /v</code> on DC01 and DC03; look for <b>1722 (RPC server unavailable)</b>, <b>8606</b>, <b>8453</b>, or <b>8524 (DNS lookup failure)</b>.`,
+      `If error <b>1722</b>: check firewall between sites for TCP 135 + the dynamic RPC range (49152\u201365535) and the SMB / LDAP ports. <code>portqry -n DC03 -e 135</code>.`,
+      `If error <b>8524</b>: DNS is the culprit \u2014 verify both DCs can resolve each other\u2019s <b>_msdcs.&lt;forest&gt;</b> CNAME (objectGUID-based alias).`,
+      `If lingering objects are suspected (events 1988 / 2042): enable strict replication consistency, then use <code>repadmin /removelingeringobjects</code> against the reference DC \u2014 do <i>not</i> just force replication.`,
+      `Once green, run <code>repadmin /syncall /AeP</code> to force convergence across the forest.`
+    ],
+    articles:[
+      ['Troubleshoot Active Directory replication problems','Microsoft Learn · Windows Server · Updated Mar 2026'],
+      ['Event ID 1865, 1311 \u2014 Knowledge Consistency Checker','Microsoft Learn · 9 min'],
+      ['Detect and remove lingering objects safely','Microsoft Learn · 14 min'],
+      ['Active Directory Replication Status Tool (ADREPLSTATUS)','Tool download · Diagnostic']
+    ],
+    deeperPrompt:`Can you paste the <b>repadmin /showrepl</b> output for DC01 \u2192 DC03, and confirm whether the tombstone lifetime (60 days default) has been exceeded since last successful replication?`,
+    diagTool:'AD Replication Diagnostic (runs repadmin, dcdiag, ADREPLSTATUS export)'
+  },
+  dns_srv: {
+    intro:`When <b>_msdcs</b> SRV records don\u2019t resolve, every domain logon and GPO refresh suffers. Let\u2019s validate the AD-integrated DNS plumbing:`,
+    steps:[
+      `On a client, run <code>nslookup -type=SRV _ldap._tcp.dc._msdcs.&lt;forest&gt;</code>. You should get one record per DC. If empty, the secondary DNS hasn\u2019t received the AD-integrated zone.`,
+      `On the affected DNS server, open <b>DNS Manager</b> and confirm the <b>_msdcs.&lt;forest&gt;</b> zone exists and is set to <b>Active Directory-integrated</b>, replicating to <i>all DNS servers in the forest</i>.`,
+      `If the zone is missing on the secondary, force AD replication first (<code>repadmin /syncall /AeP</code>), then restart the DNS service: <code>Restart-Service DNS</code>.`,
+      `On each DC, re-register SRV records: <code>net stop netlogon &amp;&amp; net start netlogon</code>. Watch <b>%SystemRoot%\\System32\\Config\\Netlogon.dns</b> for the records being written.`,
+      `Verify clients are pointing only at internal AD DNS servers (no 8.8.8.8 in NIC config), and that conditional forwarders for the forest root are correct.`
+    ],
+    articles:[
+      ['How DNS support for Active Directory works','Microsoft Learn · 11 min'],
+      ['Troubleshoot AD-integrated DNS replication','Microsoft Learn · 8 min'],
+      ['Force re-registration of DC SRV records','Microsoft Q&amp;A · KB article']
+    ],
+    deeperPrompt:`Could you confirm the <b>replication scope</b> of the _msdcs zone on both DNS servers (\u201cTo all DNS servers in this forest\u201d vs. \u201cTo all DCs in this domain\u201d)? A mismatch here is the #1 cause.`,
+    diagTool:'DNS / AD Health Check (dcdiag /test:dns, nslookup SRV sweep)'
+  },
+  gpo: {
+    intro:`GPO not applying is almost always one of: security filtering, WMI filter, link disabled, or replication lag. Here\u2019s the order to check:`,
+    steps:[
+      `On a target machine: <code>gpresult /h C:\\gpo.html</code>. Open the report and look at the \u201cDenied GPOs\u201d section \u2014 the <i>Reason Denied</i> column is the answer.`,
+      `If <b>Access Denied (Security Filtering)</b>: verify the computer or user is in a group listed under the GPO\u2019s <b>Security Filtering</b>, and that <b>Authenticated Users</b> still has at least Read (MS16-072 requirement).`,
+      `If <b>Filtering: Not Applied (Empty)</b>: a WMI filter is excluding the target. Test the WMI query manually with <code>Get-CimInstance</code>.`,
+      `If the GPO isn\u2019t listed at all: confirm the OU link, that <b>Link Enabled = Yes</b>, and run <code>gpupdate /force /target:computer</code> followed by a reboot for computer-side policies.`,
+      `For SYSVOL replication issues (DFS-R): <code>dfsrdiag replicationstate</code> on the PDC emulator.`
+    ],
+    articles:[
+      ['Troubleshoot Group Policy with gpresult and Group Policy Modeling','Microsoft Learn · 10 min'],
+      ['MS16-072 \u2014 Authenticated Users Read requirement','Microsoft Security · Critical'],
+      ['DFS Replication health for SYSVOL','Microsoft Learn · 9 min']
+    ],
+    deeperPrompt:`Can you share the <i>Reason Denied</i> text from <code>gpresult /h</code> for the affected GPO? That single field will narrow this to a 30-second fix vs. a deeper SYSVOL issue.`,
+    diagTool:'Group Policy Diagnostic (gpresult, RSoP, SYSVOL health)'
+  },
+  perf_dc: {
+    intro:`High load on a Domain Controller is usually <b>LSASS</b> (auth storms) or <b>NTDS</b> (DIT churn). Let\u2019s confirm and contain:`,
+    steps:[
+      `Open <b>Performance Monitor</b> and add counters <code>Process(lsass)\\% Processor Time</code>, <code>NTDS\\LDAP Searches/sec</code>, <code>NTDS\\DRA Inbound Bytes Total/sec</code>. Sample for 5 minutes.`,
+      `If LSASS is hot: enable <b>Kerberos / NTLM auditing</b> (Event 4624 / 4776) to find the noisy client or service account hammering the DC.`,
+      `Run the <b>AD Data Collector Set</b> (built into perfmon) for 10 minutes; review the generated report for top LDAP clients and expensive queries.`,
+      `Spread load: confirm clients aren\u2019t pinned to one DC via stale DNS or a hardcoded site \u2014 check <b>Active Directory Sites &amp; Services</b> subnet definitions.`,
+      `If a single app account is the source, work with that app team to enable connection pooling or move to a dedicated read-only DC (RODC).`
+    ],
+    articles:[
+      ['Monitor performance of a Windows Server domain controller','Microsoft Learn · 12 min'],
+      ['Find expensive and inefficient LDAP queries','Microsoft Learn · 8 min'],
+      ['Capacity planning for Active Directory Domain Services','Microsoft Learn · 22 min']
+    ],
+    deeperPrompt:`Could you run the AD Data Collector Set for 10 min and share the <b>top 5 clients by LDAP searches/sec</b>? That usually points us at the noisy app within minutes.`,
+    diagTool:'DC Performance Capture (perfmon AD DCS, LSASS sampling)'
+  },
+  entra_connect: {
+    intro:`When Entra Connect reports <b>stopped-server-down</b>, it lost LDAP to the on-prem AD it syncs from. Here\u2019s the fast path:`,
+    steps:[
+      `On the Entra Connect server, open <b>Synchronization Service Manager</b> (<code>miisclient.exe</code>) and confirm the failing <b>Connector</b> is the on-prem AD MA (not Azure AD).`,
+      `From the Entra Connect server, test LDAP to your DC: <code>ldp.exe</code> \u2192 Connection \u2192 Connect to <i>DC01:389</i>, then Bind as the AD DS Connector account. If bind fails, the service account password rotated or the account is locked.`,
+      `Confirm the DC that was rebooted is back online and serving LDAP: <code>Test-NetConnection DC01 -Port 389</code>; if Entra Connect was pinned to that DC via preferred-DC setting, repoint to a healthy DC.`,
+      `Restart sync: <code>Start-ADSyncSyncCycle -PolicyType Delta</code>. Watch the cycle complete cleanly in <code>Get-ADSyncScheduler</code>.`,
+      `Once stable, validate with <code>Get-ADSyncConnectorRunStatus</code> and ensure no objects are in the \u201cDisconnector\u201d state.`
+    ],
+    articles:[
+      ['Troubleshoot Entra Connect \u201cstopped-server-down\u201d','Microsoft Learn · 6 min'],
+      ['Entra Connect: service account permissions','Microsoft Learn · 11 min'],
+      ['Force a full sync cycle safely','Microsoft Learn · 4 min']
+    ],
+    deeperPrompt:`Can you confirm the <b>Connector account</b> for the on-prem AD MA is not locked or expired, and that <code>ldp.exe</code> can bind from the Entra Connect server to a healthy DC?`,
+    diagTool:'Entra Connect Health Check (run-history export, ADSyncTools)'
+  }
+};
+
+/* Step 2 \u2014 Troubleshoot (dynamic from playbook) */
+async function renderTroubleshoot(){
+  setStep(2);
+  const key = (activeScenario && activeScenario.playbook) || 'ad_auth';
+  const pb = PLAYBOOKS[key];
+  addSignal('confirmed', `Profile confirmed — loaded <b>${escapeHtml(pb.intro.split(' ').slice(0,3).join(' '))}…</b> playbook`);
+  if (activeScenario && activeScenario.inferred) {
+    Object.keys(ctx.attrs).forEach(confirmAttr);
+  }
+  const stepsHtml = pb.steps.map((s,i)=>`<div class="s"><div class="n">${i+1}</div><div>${s}</div></div>`).join('');
+  const articlesHtml = pb.articles.map(([t,m])=>`
+    <a class="article">
+      <div class="icon"><svg width="18" height="18"><use href="#i-doc"/></svg></div>
+      <div class="meta"><b>${t}</b><span>${m}</span></div>
+    </a>`).join('');
+
+  await aiSay(`
+    ${pb.intro}
+    <div class="steplist">${stepsHtml}</div>
+
+    <div style="margin-top:10px;font-weight:600;font-size:12px">Recommended self-help articles &amp; tools</div>
+    <div class="articles">${articlesHtml}</div>
+
+    <div class="actions-row">
+      <button class="action-btn success" onclick="renderForStep(3)">
+        <svg width="14" height="14"><use href="#i-checkmark"/></svg>Yes, this solved my issue
+      </button>
+      <button class="action-btn warn" onclick="continueTroubleshoot()">
+        <svg width="14" height="14"><use href="#i-arrow-rotate"/></svg>Continue troubleshooting
+      </button>
+      <button class="action-btn" onclick="renderCaseCreation()">
+        <svg width="14" height="14"><use href="#i-arrow-right"/></svg>Create support request
+      </button>
+    </div>
+  `, 1300);
+}
+
+async function continueTroubleshoot(){
+  addUser("These steps didn\u2019t resolve it \u2014 still seeing the issue.");
+  addSignal('user', 'Initial playbook did not resolve issue');
+  setConfidence(Math.min(90, ctx.confidence + 5));
+  const key = (activeScenario && activeScenario.playbook) || 'ad_auth';
+  const tree = DIAGNOSTIC_TREES[key];
+  if (!tree){
+    // graceful fallback if no tree authored for this playbook
+    const pb = PLAYBOOKS[key];
+    await aiSay(`
+      Understood \u2014 let\u2019s narrow it down. ${pb.deeperPrompt}
+      <div class="actions-row">
+        <button class="action-btn primary" onclick="renderCaseCreation()">
+          <svg width="14" height="14"><use href="#i-arrow-right"/></svg>Escalate with full context
+        </button>
+      </div>`, 1100);
+    return;
+  }
+  await aiSay(`
+    Let\u2019s go deeper. I\u2019ll keep everything we\u2019ve already established and ask <b>${tree.questions.length} targeted diagnostic question${tree.questions.length>1?'s':''}</b> to isolate the root cause.
+    <div style="margin-top:6px;font-size:12px;color:var(--ec-n60)">
+      <svg width="12" height="12" style="vertical-align:-2px;color:var(--ec-blue)"><use href="#i-info"/></svg>
+      Your answers update the <b>Conversation context</b> panel on the right in real time.
+    </div>
+  `, 1000);
+  diagState = { key, idx:0, picks:[] };
+  askDiagnostic();
+}
+
+/* \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Diagnostic Trees (Continue Troubleshooting) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+   Each tree drives a multi-turn dialogue:
+     1. Ask a diagnostic question (multiple choice)
+     2. Show a contextual finding card based on the pick
+     3. Capture the answer as a signal
+     4. Ask the next question
+     5. After the last, render a Targeted Recommendation with ranked causes
+*/
+const DIAGNOSTIC_TREES = {
+  ad_replication: {
+    questions: [
+      {
+        label:'Error code',
+        q:'What does <code>repadmin /showrepl</code> report for the failing partner?',
+        hint:'Look at the last failure line for DC01 \u2192 DC03.',
+        opts:[
+          { t:'Error 1722 \u2014 RPC server unavailable', tag:'Common', k:'1722',
+            finding:{ h:'Likely a network / firewall path issue', p:'Error 1722 means RPC reached the destination IP but couldn\u2019t complete the bind. Cross-site firewalls blocking the dynamic RPC range (49152\u201365535) are by far the most common cause.', cmd:'portqry -n DC03 -e 135 -p TCP', article:['Configure RPC dynamic port allocation','Microsoft Learn \u00b7 6 min'] } },
+          { t:'Error 8524 \u2014 DNS lookup failure', tag:'DNS', k:'8524',
+            finding:{ h:'DNS resolution for _msdcs is broken', p:'8524 indicates the source DC couldn\u2019t resolve the destination\u2019s objectGUID CNAME in the _msdcs zone. Usually the AD-integrated DNS zone hasn\u2019t replicated to the partner.', cmd:'nslookup -type=CNAME &lt;destGUID&gt;._msdcs.&lt;forest&gt;', article:['Troubleshoot AD-integrated DNS replication','Microsoft Learn \u00b7 8 min'] } },
+          { t:'Event 1988 / 2042 \u2014 lingering objects', tag:'Critical', k:'1988',
+            finding:{ h:'Lingering objects detected', p:'A DC was offline longer than the tombstone lifetime. Do not force replication; remove the lingering objects first using the reference-DC pattern.', cmd:'repadmin /removelingeringobjects DC03 &lt;refGUID&gt; DC=corp,DC=local /advisory_mode', article:['Detect and remove lingering objects safely','Microsoft Learn \u00b7 14 min'] } },
+          { t:'Error 8453 \u2014 Replication access denied', tag:'Auth', k:'8453',
+            finding:{ h:'Permissions or Kerberos issue', p:'8453 means the source DC denied the destination\u2019s replication request \u2014 broken trust, expired computer account, or missing Replicating Directory Changes right.', cmd:'dcdiag /test:checksecurityerror', article:['Resolve 8453 access denied during AD replication','Microsoft Learn \u00b7 7 min'] } },
+          { t:'I haven\u2019t run repadmin yet \u2014 not sure', tag:'Unknown', k:'unknown',
+            finding:{ h:'Run repadmin first', p:'Capture replication state before going deeper. This single command tells us 80% of what we need.', cmd:'repadmin /showrepl * /csv | findstr /i "fail"', article:['Use repadmin to monitor AD replication','Microsoft Learn \u00b7 5 min'] } }
+        ]
+      },
+      {
+        label:'Firewall / port path',
+        q:'Has the firewall between the HQ and DR sites been recently changed?',
+        hint:'A lot of replication issues trace back to a firewall rule rotation.',
+        opts:[
+          { t:'Yes, in the last 7 days', tag:'Hot lead', k:'fw_recent',
+            finding:{ h:'Strong correlation with the symptom timing', p:'A firewall change inside the symptom window almost always explains the failure. Get the change ticket and the new ACL.', cmd:'portqry -n DC03 -p TCP -r 49152:49500', article:['AD and firewalls \u2014 required ports','Microsoft Learn \u00b7 10 min'] } },
+          { t:'No, no changes', tag:'Less likely', k:'fw_nochange',
+            finding:{ h:'Network state is stable \u2014 look at the DCs themselves', p:'If the network path hasn\u2019t changed, the issue is more likely on the DCs: stale Kerberos tickets, expired computer account, or DNS drift.', cmd:'klist purge & dcdiag /test:machineaccount', article:['DC computer-account password issues','Microsoft Learn \u00b7 9 min'] } },
+          { t:'Not sure', tag:'Verify', k:'fw_unsure',
+            finding:{ h:'Verify with the network team', p:'Pull the firewall change log for the last 14 days from both perimeter and east-west firewalls between the sites.', article:['Capture a network trace between two DCs','Microsoft Learn \u00b7 12 min'] } }
+        ]
+      }
+    ],
+    rank(picks){
+      const k1=picks[0]?.k, k2=picks[1]?.k;
+      const causes=[
+        { id:'network', title:'Cross-site network / firewall blocking RPC', why:'TCP 135 + dynamic range (49152\u201365535) not consistently reachable between DC01 and DC03.', score:40 },
+        { id:'dns', title:'AD-integrated DNS replication scope mismatch', why:'_msdcs zone configured differently on each DNS server, so the destination GUID CNAME doesn\u2019t resolve.', score:25 },
+        { id:'lingering', title:'Lingering objects from a long-offline DC', why:'A DC was offline > tombstone lifetime; strict replication consistency is blocking convergence.', score:15 },
+        { id:'perm', title:'Replication permissions / trust', why:'Source DC denying replication requests; computer account or Replicating Directory Changes right.', score:20 }
+      ];
+      if(k1==='1722') causes.find(c=>c.id==='network').score+=35;
+      if(k1==='8524') causes.find(c=>c.id==='dns').score+=40;
+      if(k1==='1988') causes.find(c=>c.id==='lingering').score+=50;
+      if(k1==='8453') causes.find(c=>c.id==='perm').score+=40;
+      if(k2==='fw_recent') causes.find(c=>c.id==='network').score+=25;
+      if(k2==='fw_nochange') causes.find(c=>c.id==='network').score-=15;
+      causes.sort((a,b)=>b.score-a.score); return causes;
+    },
+    nextSteps(top){
+      const map={
+        network:[
+          ['Run <code>portqry -n DC03 -e 135 -p TCP</code> from DC01 and the reverse direction; expect <i>LISTENING</i>.','target'],
+          ['Open a 30-minute network trace on both DCs during a forced <code>repadmin /syncall /AeP</code>.','doc'],
+          ['Engage the network team with the change ticket and packet capture.','people']
+        ],
+        dns:[
+          ['On both DNS servers, verify the <b>_msdcs</b> zone replication scope is <i>"To all DNS servers in this forest"</i>.','target'],
+          ['Run <code>dcdiag /test:dns /dnsforest</code> and review the report.','doc'],
+          ['If scope differs, change to forest-wide, wait one replication cycle, then restart DNS service.','arrow-rotate']
+        ],
+        lingering:[
+          ['Identify the most-current reference DC (highest USN for the affected partition).','target'],
+          ['Run <code>repadmin /removelingeringobjects</code> in <i>/advisory_mode</i> first, then again without it.','doc'],
+          ['Enable <b>Strict Replication Consistency</b> on all DCs once clean.','shield']
+        ],
+        perm:[
+          ['Run <code>dcdiag /test:checksecurityerror</code> on the source DC.','target'],
+          ['Verify the destination DC\u2019s computer account exists and is enabled in AD.','people'],
+          ['Reset the computer-account password if needed: <code>netdom resetpwd</code>.','arrow-rotate']
+        ]
+      };
+      return map[top.id] || map.network;
+    }
+  },
+
+  ad_auth: {
+    questions:[
+      {
+        label:'4625 sub-status',
+        q:'Open the Security log on the authenticating DC \u2014 what <b>sub-status code</b> appears on the failed 4625?',
+        hint:'Right-click any 4625 \u2192 Details \u2192 EventData \u2192 SubStatus.',
+        opts:[
+          { t:'0xC0000064 \u2014 user does not exist', tag:'Account', k:'badname',
+            finding:{ h:'UPN mismatch or account moved', p:'Sub-status 0xC0000064 means the username sent doesn\u2019t exist exactly as typed. Check for typos, recent OU moves, or pre-Win2000 logon conflicts.', cmd:'Get-ADUser -Filter "SamAccountName -eq \u2019user\u2019"', article:['4625 sub-status decoding','Microsoft Learn \u00b7 6 min'] } },
+          { t:'0xC000006A \u2014 bad password', tag:'Account', k:'badpw',
+            finding:{ h:'Password is wrong or stale', p:'Could be cached on a service, a recently rotated password, or an old saved credential in Credential Manager.', cmd:'cmdkey /list', article:['Find cached credentials causing repeated lockouts','Microsoft Learn \u00b7 7 min'] } },
+          { t:'0xC0000234 \u2014 account locked out', tag:'Lockout', k:'lockout',
+            finding:{ h:'Lockout cascade in progress', p:'Track the lockout source with LockoutStatus.exe and 4740 events on the PDC emulator.', cmd:'Search-ADAccount -LockedOut', article:['Find the source of repeated account lockouts','Microsoft Learn \u00b7 9 min'] } },
+          { t:'0xC0000133 \u2014 clock skew', tag:'Kerberos', k:'skew',
+            finding:{ h:'Time difference > 5 minutes', p:'Kerberos requires sync within 5 min. Usually a Hyper-V time provider on a virtualized DC or a broken NTP hierarchy.', cmd:'w32tm /query /source ; w32tm /query /peers', article:['Configure authoritative time on the PDC emulator','Microsoft Learn \u00b7 8 min'] } },
+          { t:'I can\u2019t find the event', tag:'Unknown', k:'unknown',
+            finding:{ h:'Confirm auditing is on', p:'"Audit Logon" (Success and Failure) must be enabled on the DCs via Default Domain Controllers Policy.', article:['Enable advanced auditing for logon events','Microsoft Learn \u00b7 5 min'] } }
+        ]
+      },
+      {
+        label:'Scope',
+        q:'How many users / machines are affected?',
+        opts:[
+          { t:'One user on one machine', tag:'Narrow', k:'one',
+            finding:{ h:'Likely a client-side issue', p:'A single user + single machine combo usually points to a broken secure channel on that workstation.', cmd:'Test-ComputerSecureChannel -Repair', article:['Repair a broken trust relationship with the domain','Microsoft Q&amp;A'] } },
+          { t:'Many users on one OU / site', tag:'Medium', k:'site',
+            finding:{ h:'Likely a DC or GPO scoped to that site', p:'When impact follows an OU or site boundary, look at which DC those clients authenticate against and whether a recently linked GPO changed auth policy.', cmd:'nltest /dsgetdc:&lt;domain&gt; /site:&lt;site&gt;', article:['Force clients to a specific DC for diagnostics','Microsoft Learn \u00b7 6 min'] } },
+          { t:'All users / company-wide', tag:'Critical', k:'all',
+            finding:{ h:'Likely a DC outage or replication failure', p:'Company-wide auth failures point to the DCs \u2014 check DC health, KDC service, and replication state immediately.', cmd:'dcdiag /e /q', article:['Comprehensive DC health check','Microsoft Learn \u00b7 11 min'] } }
+        ]
+      }
+    ],
+    rank(picks){
+      const k1=picks[0]?.k, k2=picks[1]?.k;
+      const causes=[
+        { id:'sc', title:'Broken secure channel on workstation', why:'Kerberos trust between machine and domain is invalid; common after image restores or long offline periods.', score:25 },
+        { id:'lock', title:'Lockout cascade from a stale credential', why:'A service or saved cred is repeatedly sending the wrong password.', score:25 },
+        { id:'time', title:'Clock skew on a DC or client', why:'Kerberos requires < 5 min skew. Common on virtualized DCs with misconfigured time providers.', score:20 },
+        { id:'dc', title:'DC outage / KDC unavailable', why:'A preferred DC is down, hung, or has failed Kerberos services.', score:30 }
+      ];
+      if(k1==='badpw') causes.find(c=>c.id==='lock').score+=35;
+      if(k1==='lockout') causes.find(c=>c.id==='lock').score+=45;
+      if(k1==='skew') causes.find(c=>c.id==='time').score+=50;
+      if(k1==='badname') causes.find(c=>c.id==='sc').score+=20;
+      if(k2==='one') causes.find(c=>c.id==='sc').score+=25;
+      if(k2==='all') causes.find(c=>c.id==='dc').score+=35;
+      causes.sort((a,b)=>b.score-a.score); return causes;
+    },
+    nextSteps(top){
+      const map={
+        sc:[['Run <code>Test-ComputerSecureChannel -Repair -Credential (Get-Credential)</code> on the workstation.','arrow-rotate'],
+            ['If still broken, rejoin the workstation to the domain.','people'],
+            ['Confirm time sync between workstation and DC.','target']],
+        lock:[['Run LockoutStatus.exe; identify the source machine.','target'],
+              ['Clear cached credentials in Credential Manager on the source.','arrow-rotate'],
+              ['Update or remove the service running with the stale password.','shield']],
+        time:[['On every DC: <code>w32tm /query /source</code>; the PDC emulator should be authoritative.','target'],
+              ['Disable Hyper-V time sync on virtualized DCs.','shield'],
+              ['Force resync: <code>w32tm /resync /rediscover</code>.','arrow-rotate']],
+        dc:[['Run <code>dcdiag /e /q</code> and triage failing tests first.','target'],
+            ['Verify KDC + Netlogon services are running on every DC.','shield'],
+            ['Confirm SRV records resolve for the affected site.','doc']]
+      };
+      return map[top.id] || map.dc;
+    }
+  },
+
+  dns_srv: {
+    questions:[
+      {
+        label:'Zone scope',
+        q:'Is the <b>_msdcs</b> zone\u2019s replication scope identical on both DNS servers?',
+        opts:[
+          { t:'Yes \u2014 both set to "All DNS servers in this forest"', tag:'Healthy', k:'same',
+            finding:{ h:'Scope is fine \u2014 look at AD replication itself', p:'If scope matches but records don\u2019t appear, AD replication is the bottleneck.', cmd:'repadmin /showrepl', article:['Troubleshoot AD-integrated DNS replication','Microsoft Learn \u00b7 8 min'] } },
+          { t:'No \u2014 they differ', tag:'Likely cause', k:'differ',
+            finding:{ h:'Found it', p:'A scope mismatch is the #1 cause. Fix by setting both to "All DNS servers in this forest", then wait one replication cycle.', cmd:'Set-DnsServerPrimaryZone -Name _msdcs.corp.local -ReplicationScope Forest', article:['DNS zone replication scope explained','Microsoft Learn \u00b7 4 min'] } },
+          { t:'Not sure how to check', tag:'Verify', k:'unsure',
+            finding:{ h:'Quick check', p:'DNS Manager \u2192 right-click _msdcs \u2192 Properties \u2192 General \u2192 Replication.', cmd:'Get-DnsServerZone _msdcs.&lt;forest&gt; | Format-List ReplicationScope', article:['Validate DNS zone replication scope with PowerShell','Microsoft Learn \u00b7 4 min'] } }
+        ]
+      }
+    ],
+    rank(picks){
+      const k1=picks[0]?.k;
+      const causes=[
+        { id:'scope', title:'Replication scope mismatch on _msdcs', why:'One DNS server stores the zone domain-wide while the other expects forest-wide.', score:30 },
+        { id:'adrepl', title:'Underlying AD replication is stalled', why:'AD-integrated zones rely on AD replication.', score:20 },
+        { id:'srvreg', title:'DC failed to re-register SRV records', why:'Netlogon couldn\u2019t write to the zone.', score:15 }
+      ];
+      if(k1==='differ') causes.find(c=>c.id==='scope').score+=50;
+      if(k1==='same') causes.find(c=>c.id==='adrepl').score+=30;
+      causes.sort((a,b)=>b.score-a.score); return causes;
+    },
+    nextSteps(top){
+      return [
+        ['Apply the fix from the finding above on both DNS servers.','target'],
+        ['Force re-registration: <code>net stop netlogon &amp;&amp; net start netlogon</code> on each DC.','arrow-rotate'],
+        ['Verify with <code>nslookup -type=SRV _ldap._tcp.dc._msdcs.&lt;forest&gt;</code> from a client.','doc']
+      ];
+    }
+  },
+
+  gpo: {
+    questions:[
+      {
+        label:'gpresult reason',
+        q:'In <code>gpresult /h</code>, what is the GPO\u2019s <i>Reason Denied</i>?',
+        opts:[
+          { t:'Access Denied (Security)', tag:'Security filter', k:'sec',
+            finding:{ h:'Security filtering is the culprit', p:'The computer or user isn\u2019t in a group with Read+Apply on the GPO \u2014 and Authenticated Users still needs at least Read (MS16-072).', cmd:'Get-GPPermissions -Name "Finance Policy" -All', article:['MS16-072 \u2014 Authenticated Users Read requirement','Microsoft Security \u00b7 Critical'] } },
+          { t:'Filtering: Not Applied (Empty)', tag:'WMI filter', k:'wmi',
+            finding:{ h:'A WMI filter is excluding the target', p:'The WMI query attached to the GPO is returning false on the target machine.', cmd:'Get-CimInstance -Query "&lt;your WMI filter&gt;"', article:['Debug WMI filters on Group Policy','Microsoft Learn \u00b7 7 min'] } },
+          { t:'GPO is not in the list at all', tag:'Link/SYSVOL', k:'missing',
+            finding:{ h:'Linking or SYSVOL replication problem', p:'Either the GPO isn\u2019t linked or SYSVOL DFS-R hasn\u2019t replicated the new GPT to the DC the client used.', cmd:'dfsrdiag replicationstate', article:['DFS Replication health for SYSVOL','Microsoft Learn \u00b7 9 min'] } }
+        ]
+      }
+    ],
+    rank(picks){
+      const k=picks[0]?.k;
+      const causes=[
+        { id:'sec', title:'Security filtering misconfigured', why:'Authenticated Users removed (MS16-072) or target group missing Read+Apply.', score:25 },
+        { id:'wmi', title:'WMI filter returns false on target', why:'WMI query too restrictive or has a syntax issue.', score:15 },
+        { id:'sysvol', title:'SYSVOL not replicated to the chosen DC', why:'DFS-R backlog or GPT folder hasn\u2019t reached every DC.', score:15 }
+      ];
+      if(k==='sec') causes.find(c=>c.id==='sec').score+=45;
+      if(k==='wmi') causes.find(c=>c.id==='wmi').score+=50;
+      if(k==='missing') causes.find(c=>c.id==='sysvol').score+=45;
+      causes.sort((a,b)=>b.score-a.score); return causes;
+    },
+    nextSteps(top){
+      const map={
+        sec:[['Re-add Authenticated Users with Read (no Apply) to satisfy MS16-072.','shield'],
+             ['Confirm target security group has Read + Apply Group Policy.','people'],
+             ['Force a refresh: <code>gpupdate /force</code>.','arrow-rotate']],
+        wmi:[['Test the WMI filter on the target machine with <code>Get-CimInstance</code>.','target'],
+             ['Simplify the filter or split into multiple GPOs.','doc'],
+             ['Reboot for computer-side policies to re-evaluate.','arrow-rotate']],
+        sysvol:[['Run <code>dfsrdiag replicationstate</code> on the PDC emulator.','target'],
+                ['Check for SYSVOL backlog: <code>dfsrdiag backlog /partner:DC02</code>.','doc'],
+                ['Force AD + DFSR sync, then re-test.','arrow-rotate']]
+      };
+      return map[top.id] || map.sec;
+    }
+  },
+
+  perf_dc: {
+    questions:[
+      {
+        label:'Hot counter',
+        q:'In PerfMon for the past 10 minutes, what is sustained high?',
+        opts:[
+          { t:'Process(lsass)\\% Processor Time > 70%', tag:'Auth load', k:'lsass',
+            finding:{ h:'Authentication storm', p:'LSASS handles Kerberos/NTLM. Sustained high CPU means a noisy client or service account.', cmd:'Get-WinEvent -LogName Security -MaxEvents 200 | ?{$_.Id -eq 4624}', article:['Find expensive and inefficient LDAP queries','Microsoft Learn \u00b7 8 min'] } },
+          { t:'NTDS\\LDAP Searches/sec spiking', tag:'App churn', k:'ldap',
+            finding:{ h:'A noisy LDAP client', p:'A single application is hammering the DC. The AD Data Collector Set will name it within minutes.', article:['Run the AD Data Collector Set','Microsoft Learn \u00b7 6 min'] } },
+          { t:'Disk queue length high on NTDS volume', tag:'IO', k:'disk',
+            finding:{ h:'NTDS database IO bottleneck', p:'The DIT volume can\u2019t keep up. Check for AV scanning NTDS files or backup snapshots during business hours.', article:['Active Directory antivirus exclusions','Microsoft Learn \u00b7 5 min'] } }
+        ]
+      }
+    ],
+    rank(picks){
+      const k=picks[0]?.k;
+      const causes=[
+        { id:'app', title:'Noisy app driving LDAP / auth load', why:'A single service account is making >5k queries/sec.', score:30 },
+        { id:'av', title:'Antivirus scanning NTDS files', why:'Missing AV exclusions cause IO contention on NTDS.dit and SYSVOL.', score:15 },
+        { id:'sizing', title:'DC undersized for load', why:'This DC needs more CPU or a peer.', score:10 }
+      ];
+      if(k==='lsass') causes.find(c=>c.id==='app').score+=40;
+      if(k==='ldap') causes.find(c=>c.id==='app').score+=50;
+      if(k==='disk') causes.find(c=>c.id==='av').score+=45;
+      causes.sort((a,b)=>b.score-a.score); return causes;
+    },
+    nextSteps(top){
+      const map={
+        app:[['Run AD Data Collector Set for 10 min; capture top 5 LDAP clients.','target'],
+             ['Engage the app team to enable connection pooling.','people'],
+             ['Consider directing the app to a dedicated RODC.','shield']],
+        av:[['Apply official AV exclusions for AD DS file paths.','shield'],
+            ['Reschedule backups outside business hours.','arrow-rotate'],
+            ['Re-check disk queue after exclusions.','target']],
+        sizing:[['Review AD capacity planning guidance.','doc'],
+                ['Add a peer DC in the same site.','people'],
+                ['Re-test under load.','arrow-rotate']]
+      };
+      return map[top.id] || map.app;
+    }
+  },
+
+  entra_connect: {
+    questions:[
+      {
+        label:'AD MA bind',
+        q:'From the Entra Connect server, can <code>ldp.exe</code> bind to a <i>healthy</i> DC using the Connector account?',
+        opts:[
+          { t:'Yes \u2014 bind succeeds', tag:'Healthy auth', k:'bind_ok',
+            finding:{ h:'Connector account is fine \u2014 repoint the AD MA', p:'Bind success means credentials are valid. The MA is still pinned to the rebooted DC. Clear the preferred-DC setting in the AD MA.', article:['Entra Connect: change the preferred DC','Microsoft Learn \u00b7 5 min'] } },
+          { t:'No \u2014 bind fails (49 / 8009030C)', tag:'Auth issue', k:'bind_fail',
+            finding:{ h:'Connector account locked / expired', p:'Reset the AD DS Connector account password and update it via the AAD Connect wizard.', article:['Reset the AD DS Connector account','Microsoft Learn \u00b7 6 min'] } },
+          { t:'Can\u2019t reach the DC at all', tag:'Network', k:'unreach',
+            finding:{ h:'Network path to DC is broken', p:'Check Test-NetConnection to TCP 389/636/3268. If blocked, fix firewall first.', cmd:'Test-NetConnection DC01 -Port 389', article:['Entra Connect ports and protocols','Microsoft Learn \u00b7 4 min'] } }
+        ]
+      }
+    ],
+    rank(picks){
+      const k=picks[0]?.k;
+      const causes=[
+        { id:'pin', title:'AD MA pinned to a downed DC', why:'Preferred-DC config points at the rebooted DC; MA never failed over.', score:30 },
+        { id:'acct', title:'Connector account locked or rotated', why:'Bind fails with 49 / 8009030C.', score:25 },
+        { id:'net', title:'Firewall blocking LDAP to the DC', why:'Network path 389/636/3268 not reachable from Entra Connect host.', score:15 }
+      ];
+      if(k==='bind_ok') causes.find(c=>c.id==='pin').score+=45;
+      if(k==='bind_fail') causes.find(c=>c.id==='acct').score+=50;
+      if(k==='unreach') causes.find(c=>c.id==='net').score+=50;
+      causes.sort((a,b)=>b.score-a.score); return causes;
+    },
+    nextSteps(top){
+      const map={
+        pin:[['Synchronization Service Manager \u2192 AD MA \u2192 Properties \u2192 clear preferred DC.','target'],
+             ['Start a delta cycle: <code>Start-ADSyncSyncCycle -PolicyType Delta</code>.','arrow-rotate'],
+             ['Verify with <code>Get-ADSyncConnectorRunStatus</code>.','doc']],
+        acct:[['Reset the AD DS Connector account password in AD.','shield'],
+              ['Run the AAD Connect wizard \u2192 Customize \u2192 update credentials.','arrow-rotate'],
+              ['Force a sync cycle and watch miisclient.exe Run History.','target']],
+        net:[['Fix firewall to allow 389/636/3268 from Entra Connect host to DCs.','shield'],
+             ['Re-test with <code>Test-NetConnection</code>.','target'],
+             ['Resume sync.','arrow-rotate']]
+      };
+      return map[top.id] || map.pin;
+    }
+  }
+};
+
+let diagState = null;
+
+async function askDiagnostic(){
+  const tree = DIAGNOSTIC_TREES[diagState.key];
+  const i = diagState.idx;
+  if (i >= tree.questions.length) return showTargetedRecommendation();
+  const q = tree.questions[i];
+  const optsHtml = q.opts.map((o,idx)=>`
+    <button class="diag-opt" data-i="${idx}">
+      <span>${o.t}</span><span class="badge">${o.tag}</span>
+    </button>`).join('');
+
+  const node = await aiSay(`
+    <div class="diag-card">
+      <div class="diag-head">
+        <span class="qix">Q${i+1} of ${tree.questions.length}</span>
+        <span>Diagnostic \u00b7 ${q.label}</span>
+      </div>
+      <div class="diag-q">${q.q}</div>
+      ${q.hint ? `<div class="diag-hint">${q.hint}</div>` : ''}
+      <div class="diag-opts">${optsHtml}</div>
+    </div>
+  `, 900);
+
+  node.querySelectorAll('.diag-opt').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const idx = +btn.dataset.i;
+      const opt = q.opts[idx];
+      node.querySelectorAll('.diag-opt').forEach(b=>{ b.disabled = true; });
+      btn.classList.add('picked');
+      addUser(opt.t);
+      diagState.picks.push({ k:opt.k, t:opt.t, opt, qLabel:q.label });
+      addSignal('diag', `<b>${escapeHtml(q.label)}:</b> ${escapeHtml(opt.t)}`);
+      setConfidence(Math.min(96, ctx.confidence + 8));
+
+      const f = opt.finding;
+      await aiSay(`
+        <div class="finding">
+          <div class="ic"><svg width="18" height="18"><use href="#i-light"/></svg></div>
+          <div class="body">
+            <h5>${f.h}</h5>
+            <p>${f.p}</p>
+            ${f.cmd ? `<div style="font-size:12px;margin-bottom:6px">Try: <code>${f.cmd}</code></div>` : ''}
+            <a class="article" style="margin-top:4px">
+              <div class="icon"><svg width="16" height="16"><use href="#i-doc"/></svg></div>
+              <div class="meta"><b>${f.article[0]}</b><span>${f.article[1]}</span></div>
+            </a>
+          </div>
+        </div>
+      `, 700);
+
+      diagState.idx++;
+      askDiagnostic();
+    });
+  });
+}
+
+async function showTargetedRecommendation(){
+  const tree = DIAGNOSTIC_TREES[diagState.key];
+  const causes = tree.rank(diagState.picks);
+  const top = causes[0];
+  const totalScore = causes.reduce((a,c)=>a+Math.max(0,c.score),0) || 1;
+  const pct = c => Math.round(Math.max(0,c.score) / totalScore * 100);
+  const steps = tree.nextSteps(top);
+
+  setConfidence(96);
+  addSignal('confirmed', `Top root cause: <b>${escapeHtml(top.title)}</b>`);
+
+  const causesHtml = causes.map((c,i)=>`
+    <div class="root-cause ${i===0?'top':''}">
+      <div class="rank">${i+1}</div>
+      <div class="rc-body"><b>${c.title}</b><span>${c.why}</span></div>
+      <div class="score">Likelihood <b>${pct(c)}%</b></div>
+    </div>`).join('');
+
+  const stepsHtml = steps.map(([txt,icon])=>`
+    <div class="na-step">
+      <span class="ic"><svg width="14" height="14"><use href="#i-${icon}"/></svg></span>
+      <div>${txt}</div>
+    </div>`).join('');
+
+  await aiSay(`
+    <div class="reco">
+      <div class="reco-head">
+        <svg width="20" height="20"><use href="#i-sparkle"/></svg>
+        <b>Targeted recommendation</b>
+        <span class="pill">${diagState.picks.length} signals analyzed</span>
+      </div>
+      <div class="reco-body">
+        <div>
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ec-n60);font-weight:600;margin-bottom:6px">Ranked likely root causes</div>
+          <div class="root-causes">${causesHtml}</div>
+        </div>
+        <div class="next-actions">
+          <h6>Recommended next actions</h6>
+          ${stepsHtml}
+        </div>
+        <div class="actions-row" style="margin-top:4px">
+          <button class="action-btn success" onclick="renderForStep(3)">
+            <svg width="14" height="14"><use href="#i-checkmark"/></svg>That fixed it
+          </button>
+          <button class="action-btn warn" onclick="requestDeepDive()">
+            <svg width="14" height="14"><use href="#i-arrow-rotate"/></svg>Still not resolved
+          </button>
+          <button class="action-btn" onclick="renderCaseCreation()">
+            <svg width="14" height="14"><use href="#i-arrow-right"/></svg>Open a case with this context
+          </button>
+        </div>
+      </div>
+    </div>
+  `, 1300);
+}
+
+async function requestDeepDive(){
+  addUser("Still not resolved after trying the recommended actions.");
+  addSignal('user', 'Targeted recommendation did not resolve');
+  await aiSay(`
+    Okay \u2014 at this point I\u2019d recommend pulling a live diagnostic before we escalate. I can run a remote collection now (no install required) and either auto-resolve or pre-attach everything to a support case.
+    <div class="actions-row">
+      <button class="action-btn primary" onclick="renderCaseCreation()">
+        <svg width="14" height="14"><use href="#i-arrow-right"/></svg>Escalate \u2014 with full context
+      </button>
+      <button class="action-btn">
+        <svg width="14" height="14"><use href="#i-doc"/></svg>Run remote diagnostic collection
+      </button>
+    </div>
+  `, 900);
+}
+
+/* Step 3 — Resolve (happy path) */
+async function renderResolve(){
+  setStep(3);
+  addSignal('confirmed', 'User confirmed the issue is resolved');
+  setConfidence(100);
+  const issue = (activeScenario && activeScenario.inferred && activeScenario.inferred.issue) || 'your issue';
+  await aiSay(`
+    Awesome \u2014 glad that worked! I\u2019ve logged the resolution to your tenant\u2019s Support Insights so other admins benefit too.
+    <div class="result-card" style="margin-top:10px;padding:14px;border:1px solid var(--ec-green);background:var(--ec-green-bg)">
+      <div class="badge"><svg width="24" height="24"><use href="#i-checkmark"/></svg></div>
+      <div style="flex:1">
+        <h4 style="color:var(--ec-green)">Issue resolved</h4>
+        <p>${issue} was resolved using the on-prem troubleshooting playbook above. We\u2019ll wrap up this conversation in a moment.</p>
+        <div class="feedback">
+          Was this helpful?
+          <button class="fb" data-fb="up" onclick="pickFb(this)"><svg width="14" height="14"><use href="#i-thumb-up"/></svg></button>
+          <button class="fb" data-fb="down" onclick="pickFb(this)"><svg width="14" height="14"><use href="#i-thumb-down"/></svg></button>
+          <a style="margin-left:8px" href="#">Leave a comment</a>
+        </div>
+        <div class="actions-row" style="margin-top:14px">
+          <button class="action-btn primary" onclick="renderForStep(4)">
+            <svg width="14" height="14"><use href="#i-arrow-right"/></svg>Finish
+          </button>
+          <button class="action-btn" onclick="resetFlow()">
+            <svg width="14" height="14"><use href="#i-chat-add"/></svg>Start a new conversation
+          </button>
+        </div>
+      </div>
+    </div>
+  `, 1100);
+}
+function pickFb(btn){
+  btn.parentElement.querySelectorAll('.fb').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+/* Step 4 — Done */
+function renderDone(){
+  setStep(4);
+  addAI(`
+    <b>You're all set.</b> Thanks for using Support AI Assistant.
+    <div style="margin-top:8px;font-size:12px;color:var(--ec-n60)">Conversation transcript saved · Support Insights updated</div>
+    <div class="actions-row" style="margin-top:10px">
+      <button class="action-btn primary" onclick="resetFlow()">
+        <svg width="14" height="14"><use href="#i-chat-add"/></svg>Start a new conversation
+      </button>
+      <button class="action-btn">
+        <svg width="14" height="14"><use href="#i-doc"/></svg>View transcript
+      </button>
+    </div>
+  `);
+}
+
+/* Case creation (escalation) — also lands at step 4. Pre-fill from active scenario. */
+const CASE_PREFILL = {
+  ad_auth: {
+    family:'Windows Server', product:'Active Directory Domain Services', problem:'Authentication / Kerberos', severity:'B \u2014 Moderate impact',
+    title:'On-prem AD authentication failures across multiple workstations',
+    summary:`Users in the on-prem AD domain are unable to authenticate at domain-joined workstations. Symptoms include 4625 events on the authenticating DC, intermittent \"trust relationship\" errors, and Kerberos pre-auth failures. Confirmed clock sync within tolerance, DNS pointing to AD DNS servers, and account is not locked. nltest /sc_verify output and Security event 4625 sub-status codes attached. Environment: on-prem Windows Server 2022 AD DS, ~1,200 users, hybrid with Entra Connect.`
+  },
+  ad_replication: {
+    family:'Windows Server', product:'Active Directory Domain Services', problem:'Replication', severity:'A \u2014 Critical (production impact)',
+    title:'AD replication failing between DC01 (HQ) and DC03 (DR) \u2014 events 1865 / 1311',
+    summary:`Inbound AD replication from DC01 (HQ site) to DC03 (DR site) has been failing for 36+ hours. repadmin /replsummary shows consistent failures; dcdiag /test:replications reports error 1722 (RPC server unavailable) on most partitions. Firewall between sites has been verified open for TCP 135 and RPC dynamic range. Tombstone lifetime not yet exceeded. No lingering object events observed. repadmin /showrepl CSV and dcdiag output attached. Environment: on-prem Windows Server 2022, 2 sites, 4 DCs.`
+  },
+  dns_srv: {
+    family:'Windows Server', product:'DNS Server (AD-integrated)', problem:'Name resolution / SRV records', severity:'A \u2014 Critical',
+    title:'_msdcs SRV records missing on secondary DNS \u2014 GPO &amp; logon failures',
+    summary:`Clients pointing to the secondary on-prem DNS server cannot resolve _ldap._tcp.dc._msdcs.&lt;forest&gt; SRV records, causing slow logons and GPO processing failures. The primary DNS server resolves the records correctly. The _msdcs zone is AD-integrated but appears to have a different replication scope between servers. net stop/start netlogon on each DC has been performed without effect on the secondary. Environment: on-prem Windows Server 2019, 2 DNS servers, AD-integrated zones.`
+  },
+  gpo: {
+    family:'Windows Server', product:'Group Policy', problem:'GPO processing / SYSVOL', severity:'C \u2014 Minor',
+    title:'Group Policy not applying to Windows 11 workstations in Finance OU',
+    summary:`A new GPO linked to the Finance OU is not applying to Windows 11 workstations. gpresult /h shows the GPO as \"Filtering: Not Applied (Empty)\". WMI filter was reviewed and the query returns true on the affected machines when tested manually. Authenticated Users still has Read on the GPO per MS16-072. SYSVOL DFS-R health to be confirmed. Environment: on-prem AD, ~200 Windows 11 clients.`
+  },
+  perf_dc: {
+    family:'Windows Server', product:'Active Directory Domain Services', problem:'Performance / LSASS', severity:'B \u2014 Moderate impact',
+    title:'High LSASS CPU on Domain Controller \u2014 logon storms suspected',
+    summary:`Primary Domain Controller is experiencing sustained 80\u201395% CPU on LSASS, causing slow logons across the environment. AD Data Collector Set captured for 10 minutes shows a single service account driving ~12,000 LDAP searches/sec. Investigating whether the calling application supports connection pooling. Environment: on-prem Windows Server 2022 DC, 1,200 users, single site.`
+  },
+  entra_connect: {
+    family:'Hybrid Identity', product:'Microsoft Entra Connect (AAD Connect)', problem:'Sync / Connector errors', severity:'A \u2014 Critical',
+    title:'Entra Connect sync stopped with stopped-server-down after DC reboot',
+    summary:`Entra Connect sync cycles have been failing with \"stopped-server-down\" since DC02 was rebooted last night. The on-prem AD Management Agent cannot bind to the configured preferred DC. ldp.exe bind from the Entra Connect server to a healthy DC succeeds with the Connector account. Looking to repoint the AD MA to a healthy DC and resume sync without data loss. Environment: Entra Connect 2.3.x on Windows Server 2022, hybrid identity, staging mode off.`
+  }
+};
+
+async function renderCaseCreation(){
+  setStep(3);
+  addSignal('confirmed', `Case draft generated with ${ctx.signals.length} captured signals`);
+  await aiSay(`
+    No problem \u2014 I\u2019ll open a support case pre-filled with <b>${ctx.signals.length} captured signals</b> and every detail we\u2019ve confirmed, so you don\u2019t have to retype any of it.
+  `, 800);
+
+  const key = (activeScenario && activeScenario.playbook) || 'ad_auth';
+  const pf = CASE_PREFILL[key];
+
+  const form = el(`
+    <div class="msg ai" style="max-width:100%">
+      <div class="av"><svg width="14" height="14"><use href="#i-sparkle"/></svg></div>
+      <div class="bubble" style="background:#fff;border:1px solid var(--ec-n30);width:100%">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <svg width="18" height="18" style="color:var(--ec-blue)"><use href="#i-doc"/></svg>
+          <b>Create support request</b>
+          <span class="preview-pill" style="margin-left:auto;border-color:var(--ec-blue);color:var(--ec-blue)">
+            <svg width="10" height="10"><use href="#i-sparkle"/></svg>AI pre-filled
+          </span>
+        </div>
+        <div class="form-subtitle">
+          <span>Review the details below, then submit. You can edit any field.</span>
+          <span class="req-legend"><span>*</span> Required</span>
+        </div>
+
+        <div class="captured-row">
+          <div class="head">
+            <svg width="14" height="14"><use href="#i-sparkle"/></svg>
+            Captured from this conversation
+          </div>
+          <div class="chips">
+            <span class="cap-chip"><svg width="10" height="10"><use href="#i-checkmark"/></svg>${ctx.signals.length} signals</span>
+            <span class="cap-chip">Product: ${pf.product}</span>
+            <span class="cap-chip">Problem: ${pf.problem}</span>
+            <span class="cap-chip">Severity: ${pf.severity}</span>
+            <span class="cap-chip">Title &amp; summary auto-drafted</span>
+          </div>
+        </div>
+
+        <form class="case-form" onsubmit="event.preventDefault();submitCase()">
+          <div class="section-head">Case details</div>
+          <div>
+            <label>Product family</label>
+            <select><option>${pf.family}</option><option>Microsoft 365</option><option>Azure</option><option>Hybrid Identity</option></select>
+          </div>
+          <div>
+            <label>Product</label>
+            <select><option>${pf.product}</option><option>Windows Server</option><option>DNS Server</option><option>Group Policy</option></select>
+          </div>
+          <div>
+            <label>Problem type</label>
+            <select><option>${pf.problem}</option><option>Replication</option><option>Performance</option><option>Other</option></select>
+          </div>
+          <div>
+            <label>Severity</label>
+            <select><option>${pf.severity}</option><option>A \u2014 Critical</option><option>B \u2014 Moderate</option><option>C \u2014 Minimal</option></select>
+            <span class="hint"><b>A</b> Production down \u00b7 <b>B</b> Major impact \u00b7 <b>C</b> Minor impact</span>
+          </div>
+          <div class="full">
+            <label>Title <span class="char-count" id="titleCount">\u2014</span></label>
+            <input id="caseTitle" value="${pf.title.replace(/"/g,'&quot;').replace(/<[^>]+>/g,'')}" placeholder="A short, specific description of the issue" oninput="document.getElementById('titleCount').textContent=this.value.length+' / 150';this.value=this.value.slice(0,150)" />
+            <span class="hint">Be specific so the right engineer picks up your case quickly.</span>
+          </div>
+          <div class="full">
+            <label>Issue summary <span class="char-count" id="summaryCount">\u2014</span></label>
+            <textarea id="caseSummary" placeholder="What is happening? When did it start? What have you already tried?" oninput="document.getElementById('summaryCount').textContent=this.value.length+' chars'">${pf.summary.replace(/<[^>]+>/g,'')}</textarea>
+            <span class="hint">Include error codes, affected scope, recent changes, and any troubleshooting already performed.</span>
+          </div>
+
+          <div class="section-head">Attachments</div>
+          <div class="attach-list">
+            <span class="attach-item">
+              <svg width="12" height="12"><use href="#i-doc"/></svg>
+              <span class="name">repadmin-showrepl.csv</span>
+              <span class="size">42 KB</span>
+              <span class="ai-flag">AI</span>
+              <button type="button" class="remove" title="Remove"><svg width="10" height="10"><use href="#i-close"/></svg></button>
+            </span>
+            <span class="attach-item">
+              <svg width="12" height="12"><use href="#i-doc"/></svg>
+              <span class="name">dcdiag-full.txt</span>
+              <span class="size">128 KB</span>
+              <span class="ai-flag">AI</span>
+              <button type="button" class="remove" title="Remove"><svg width="10" height="10"><use href="#i-close"/></svg></button>
+            </span>
+          </div>
+          <div class="upload-compact" onclick="this.querySelector('input').click()">
+            <input type="file" multiple hidden />
+            <svg width="16" height="16"><use href="#i-upload"/></svg>
+            <span>Drag and drop files here</span>
+            <span class="meta">up to 5 files · 100 MB each · .txt .log .csv .zip .pdf .png .jpg</span>
+            <a onclick="event.stopPropagation()">Browse</a>
+          </div>
+
+          <div class="section-head">Types of Support</div>
+          <div class="full">
+            <label>Support Plan <span class="req">*</span></label>
+            <div class="chip-group">
+              <label class="chip-opt selected" onclick="selectOptCard(this)">
+                <input type="radio" name="planType" checked>
+                <span class="chip-check"><svg width="8" height="8"><use href="#i-checkmark"/></svg></span>
+                Problem Resolution
+              </label>
+              <label class="chip-opt" onclick="selectOptCard(this)">
+                <input type="radio" name="planType">
+                <span class="chip-check"><svg width="8" height="8"><use href="#i-checkmark"/></svg></span>
+                Advisory Support
+              </label>
+            </div>
+            <span class="hint">Problem Resolution — fix a specific issue. Advisory — design / how-to guidance.</span>
+          </div>
+          <div class="full">
+            <label>Preferred contact method <span class="req">*</span></label>
+            <div class="chip-group">
+              <label class="chip-opt selected" onclick="selectOptCard(this)">
+                <input type="radio" name="contactMethod" checked>
+                <svg width="12" height="12"><use href="#i-call"/></svg>
+                Phone
+              </label>
+              <label class="chip-opt" onclick="selectOptCard(this)">
+                <input type="radio" name="contactMethod">
+                <svg width="12" height="12"><use href="#i-mail"/></svg>
+                Email
+              </label>
+            </div>
+            <span class="hint">Phone is fastest for Sev A/B. Email works best for async / Sev C work.</span>
+          </div>
+
+          <div class="section-head">Contact Information</div>
+          <div>
+            <label>First Name <span class="req">*</span></label>
+            <input value="Joe" />
+          </div>
+          <div>
+            <label>Last Name <span class="req">*</span></label>
+            <input value="Cruz" />
+          </div>
+          <div class="full">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" value="Admin@planya.la" />
+          </div>
+          <div>
+            <label>Phone</label>
+            <input value="2010000000" />
+            <span class="hint">Include country code (e.g., +1) for international numbers.</span>
+          </div>
+          <div></div>
+          <div>
+            <label>Country <span class="req">*</span></label>
+            <select><option>United States of America</option><option>Canada</option><option>United Kingdom</option><option>Australia</option><option>Germany</option><option>Japan</option></select>
+          </div>
+          <div>
+            <label>Timezone <span class="req">*</span></label>
+            <select><option>UTC-08:00 Pacific Standard Time</option><option>UTC-07:00 Mountain Standard Time</option><option>UTC-06:00 Central Standard Time</option><option>UTC-05:00 Eastern Standard Time</option><option>UTC+00:00 GMT</option></select>
+          </div>
+          <div class="full">
+            <label>Additional Contacts</label>
+            <input placeholder="email1@contoso.com; email2@contoso.com" />
+            <span class="hint">Separate multiple email addresses with semicolons. They'll receive case updates.</span>
+          </div>
+
+          <div class="form-actions">
+            <span class="form-autosave">
+              <svg width="12" height="12"><use href="#i-checkmark"/></svg>
+              Draft autosaved
+            </span>
+            <button type="button" class="btn" onclick="this.closest('.msg').remove()">Cancel</button>
+            <button type="button" class="btn" onclick="alert('Saved as draft')">Save draft</button>
+            <button type="submit" class="btn primary">
+              Submit case
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `);
+  chatBody.appendChild(form); scroll();
+  // Initialize live character counters for Title and Issue summary
+  const t = form.querySelector('#caseTitle');
+  const tc = form.querySelector('#titleCount');
+  if (t && tc) tc.textContent = t.value.length + ' / 150';
+  const s = form.querySelector('#caseSummary');
+  const sc = form.querySelector('#summaryCount');
+  if (s && sc) sc.textContent = s.value.length + ' chars';
+}
+
+function selectOptCard(card){
+  const group = card.parentElement;
+  group.querySelectorAll('.opt-card, .chip-opt').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  const input = card.querySelector('input[type=radio]');
+  if (input) input.checked = true;
+}
+
+async function submitCase(){
+  const key = (activeScenario && activeScenario.playbook) || 'ad_auth';
+  const specialty = {
+    ad_auth:'Active Directory authentication',
+    ad_replication:'AD replication and DCs',
+    dns_srv:'Windows DNS and AD',
+    gpo:'Group Policy',
+    perf_dc:'Active Directory performance',
+    entra_connect:'Entra Connect / hybrid identity'
+  }[key];
+  const sla = (activeScenario && activeScenario.inferred && /A \u2014/.test(activeScenario.inferred.severity)) ? '1 hour' : '2 hours';
+  await aiSay(`
+    <div class="result-card" style="padding:0;border:0;background:transparent">
+      <div class="badge" style="background:var(--ec-blue-50);color:var(--ec-blue)"><svg width="22" height="22"><use href="#i-checkmark"/></svg></div>
+      <div>
+        <h4>Case <a href="#">2605281234</a> created</h4>
+        <p>A support engineer specializing in <b>${specialty}</b> will reach out within <b>${sla}</b>. Track progress in <a href="#">Support Requests</a>.</p>
+        <div class="actions-row">
+          <button class="action-btn primary" onclick="renderForStep(4)">Finish</button>
+          <button class="action-btn"><svg width="14" height="14"><use href="#i-doc"/></svg>View case</button>
+        </div>
+      </div>
+    </div>
+  `, 900);
+  setStep(4);
+}
+
+/* ─────────────── Composer wiring ─────────────── */
+const composerInput = document.getElementById('composerInput');
+const sendBtn = document.getElementById('sendBtn');
+composerInput.addEventListener('input',()=>{
+  composerInput.style.height='auto';
+  composerInput.style.height = Math.min(composerInput.scrollHeight,120)+'px';
+});
+composerInput.addEventListener('keydown',(e)=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+sendBtn.addEventListener('click', sendMessage);
+
+function sendMessage(){
+  const v = composerInput.value.trim();
+  if(!v) return;
+  addUser(v);
+  composerInput.value=''; composerInput.style.height='auto';
+
+  // First user message of the conversation drives scenario selection.
+  if (currentStep === 0) {
+    const key = classifyPrompt(v);
+    activeScenario = JSON.parse(JSON.stringify(SCENARIOS[key])); // clone
+    clarifierIdx = 0;
+    renderForStep(1);
+    return;
+  }
+  // Follow-up messages during interview (Step 1): treat as free-form answer
+  // to the current clarifier and advance.
+  if (currentStep === 1 && activeScenario && clarifierIdx < activeScenario.clarifiers.length) {
+    clarifierIdx++;
+    askNextClarifier();
+    return;
+  }
+  if (currentStep === 1) { renderForStep(2); return; }
+  if (currentStep === 2) { continueTroubleshoot(); return; }
+  if (currentStep === 3) { renderForStep(4); return; }
+  renderForStep(0);
+}
+
+function resetFlow(){
+  setStep(0);
+  renderForStep(0);
+}
+
+/* nav group collapse */
+document.querySelectorAll('.nav [data-toggle]').forEach(t=>{
+  t.addEventListener('click',()=>t.parentElement.classList.toggle('collapsed'));
+});
+
+/* boot */
+setStep(0);
+renderStart();
+</script>
+</body>
+</html>

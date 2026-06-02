@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Engage Center | Help + Support — Wireframe</title>
+<style>
+/* ── TOKENS ── */
+:root{
+  --blue:#0078d4;--blue-d:#005a9e;--blue-l:#deecf9;--blue-xl:#f0f6fd;
+  --green:#107c10;--green-l:#dff6dd;--red:#d13438;--orange:#ff8c00;
+  --purple:#8764b8;
+  --gray:#faf9f8;--gray-2:#f3f2f1;--gray-3:#edebe9;--gray-4:#c8c6c4;
+  --text:#201f1e;--muted:#605e5c;--border:#edebe9;
+  --nav-w:200px;--header-h:48px;--sub-h:40px;
+  --shadow:0 2px 8px rgba(0,0,0,.1);--r:4px;--r-lg:8px;
+  --bot-bg:#f0f6fd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:var(--text);height:100vh;display:grid;grid-template-rows:var(--header-h) 1fr;overflow:hidden}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button{cursor:pointer;font-family:inherit;border:none}
+input,textarea,select{font-family:inherit}
+
+/* ── TOP BAR ── */
+.topbar{
+  grid-row:1;background:var(--blue);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;color:#fff;z-index:200;
+}
+.tb-logo{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.tb-right{display:flex;align-items:center;gap:16px}
+.tb-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:rgba(255,255,255,.9);font-size:15px;cursor:pointer}
+.tb-icon:hover{background:rgba(255,255,255,.15)}
+.tb-user{display:flex;align-items:center;gap:6px;cursor:pointer;padding:4px 6px;border-radius:4px}
+.tb-user:hover{background:rgba(255,255,255,.15)}
+.tb-avatar{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--blue);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tb-user-info{font-size:11px;line-height:1.3;text-align:right}
+.tb-user-name{font-weight:600;color:#fff}
+.tb-user-sub{color:rgba(255,255,255,.75)}
+
+/* ── BODY LAYOUT ── */
+.body{grid-row:2;display:grid;grid-template-columns:var(--nav-w) 1fr;overflow:hidden}
+
+/* ── LEFT NAV ── */
+.sidenav{background:#fff;border-right:1px solid var(--border);overflow-y:auto;padding:8px 0;display:flex;flex-direction:column}
+.nav-search{margin:4px 8px 8px;display:flex;align-items:center;gap:4px;background:var(--gray-2);border:1px solid var(--border);border-radius:2px;padding:4px 8px}
+.nav-search input{border:none;background:transparent;font-size:12px;flex:1;outline:none;color:var(--text)}
+.nav-search span{color:var(--muted);font-size:13px}
+.nav-group{padding:2px 0}
+.nav-group-header{
+  display:flex;align-items:center;gap:6px;padding:5px 12px;
+  font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;
+  user-select:none;
+}
+.nav-group-header:hover{background:var(--gray-2)}
+.nav-chevron{font-size:10px;transition:transform .2s;flex-shrink:0}
+.nav-group.open .nav-chevron{transform:rotate(90deg)}
+.nav-children{display:none}
+.nav-group.open .nav-children{display:block}
+.nav-item{
+  display:flex;align-items:center;gap:8px;padding:5px 12px 5px 28px;
+  font-size:13px;color:var(--text);cursor:pointer;
+}
+.nav-item:hover{background:var(--gray-2)}
+.nav-item.active{background:var(--blue-l);color:var(--blue);font-weight:600;border-left:2px solid var(--blue)}
+.nav-item.active{padding-left:26px}
+.nav-icon{width:16px;height:16px;font-size:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.nav-solo{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:13px;cursor:pointer}
+.nav-solo:hover{background:var(--gray-2)}
+
+/* ── MAIN CONTENT ── */
+.main{overflow:hidden;display:flex;flex-direction:column}
+
+/* Sub header */
+.sub-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;border-bottom:1px solid var(--border);background:#fff;
+  height:var(--sub-h);flex-shrink:0;
+}
+.sh-left{display:flex;align-items:center;gap:8px}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.page-title{font-size:18px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
+.sh-actions{display:flex;align-items:center;gap:12px}
+.sh-btn{
+  display:flex;align-items:center;gap:5px;padding:4px 10px;
+  font-size:12px;color:var(--blue);background:transparent;border-radius:var(--r);
+}
+.sh-btn:hover{background:var(--blue-l)}
+.sh-btn span{font-size:14px}
+.sh-close{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted);border-radius:var(--r);background:transparent}
+.sh-close:hover{background:var(--gray-2)}
+
+/* Page sub-nav */
+.page-subnav{
+  padding:6px 20px;background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:4px;flex-shrink:0;
+}
+.tenant-tag{font-size:12px;color:var(--muted)}
+.tenant-link{color:var(--blue);font-size:12px}
+.snav-btn{
+  display:flex;align-items:center;gap:5px;padding:5px 12px;
+  font-size:13px;background:transparent;border-radius:var(--r);color:var(--text);
+  border:1px solid transparent;
+}
+.snav-btn:hover{background:var(--gray-2);border-color:var(--border)}
+.snav-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+
+/* ── CONTENT AREA ── */
+.content-area{flex:1;overflow-y:auto;padding:20px}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column;gap:16px;height:100%}
+
+/* ─── SCREEN 1: LANDING ─── */
+.landing-hero{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:28px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;
+}
+.landing-hero h2{font-size:22px;font-weight:600}
+.landing-hero p{font-size:14px;color:var(--muted);max-width:560px}
+.ai-input-wrap{
+  width:100%;max-width:640px;display:flex;align-items:center;gap:0;
+  background:#fff;border:2px solid var(--blue);border-radius:24px;
+  padding:6px 6px 6px 18px;box-shadow:0 2px 12px rgba(0,120,212,.15);
+  margin-top:4px;
+}
+.ai-input-wrap input{
+  flex:1;border:none;outline:none;font-size:14px;background:transparent;color:var(--text);
+}
+.ai-input-wrap input::placeholder{color:var(--gray-4)}
+.ai-send-btn{
+  width:36px;height:36px;background:var(--blue);color:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  flex-shrink:0;transition:background .15s;
+}
+.ai-send-btn:hover{background:var(--blue-d)}
+.suggested-prompts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.prompt-chip{
+  padding:6px 14px;background:var(--gray-2);border:1px solid var(--border);
+  border-radius:16px;font-size:12px;color:var(--text);cursor:pointer;transition:all .15s;
+}
+.prompt-chip:hover{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.landing-links{display:flex;gap:16px;margin-top:8px}
+.land-link-card{
+  flex:1;background:var(--gray-2);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s;
+}
+.land-link-card:hover{background:var(--blue-l);border-color:var(--blue)}
+.llc-icon{width:36px;height:36px;border-radius:var(--r);background:var(--blue-l);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.llc-text h4{font-size:13px;font-weight:600}
+.llc-text p{font-size:12px;color:var(--muted)}
+.info-banner{
+  display:flex;align-items:center;gap:10px;padding:8px 14px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--r);
+  font-size:12px;color:var(--muted);
+}
+.info-banner a{font-size:12px}
+
+/* ─── SCREEN 2: CHAT ─── */
+.chat-wrap{
+  display:flex;flex-direction:column;flex:1;
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;min-height:0;
+}
+.chat-header{
+  padding:12px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;background:#fff;flex-shrink:0;
+}
+.chat-title{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.chat-meta{display:flex;align-items:center;gap:8px}
+.meta-chip{
+  display:flex;align-items:center;gap:4px;padding:3px 10px;
+  background:var(--blue-l);color:var(--blue);border-radius:10px;font-size:11px;font-weight:500;
+}
+.meta-chip.editable{cursor:pointer}
+.meta-chip.editable:hover{background:var(--blue);color:#fff}
+.meta-chip .chip-x{font-size:10px;opacity:.7}
+
+.chat-messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;max-width:85%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-avatar{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+}
+.msg.bot .msg-avatar{background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);color:#fff}
+.msg.user .msg-avatar{background:var(--gray-2);color:var(--muted)}
+.msg-bubble{
+  padding:10px 14px;border-radius:var(--r-lg);font-size:13px;line-height:1.5;
+}
+.msg.bot .msg-bubble{background:var(--bot-bg);border:1px solid var(--border);border-top-left-radius:2px;color:var(--text)}
+.msg.user .msg-bubble{background:var(--blue);color:#fff;border-top-right-radius:2px}
+.msg-bubble ul{padding-left:16px;margin-top:6px}
+.msg-bubble li{margin-bottom:4px}
+.msg-bubble strong{font-weight:600}
+.typing-dot{display:inline-block;width:6px;height:6px;background:var(--muted);border-radius:50%;animation:bounce 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.typing-bubble{display:flex;gap:4px;align-items:center;padding:10px 14px}
+
+.chat-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}
+.chat-chip{
+  padding:5px 12px;background:#fff;border:1px solid var(--blue);
+  color:var(--blue);border-radius:12px;font-size:12px;cursor:pointer;transition:all .15s;
+}
+.chat-chip:hover{background:var(--blue);color:#fff}
+.chat-chip.action-yes{border-color:var(--green);color:var(--green)}
+.chat-chip.action-yes:hover{background:var(--green);color:#fff}
+.chat-chip.action-create{border-color:var(--orange);color:var(--orange)}
+.chat-chip.action-create:hover{background:var(--orange);color:#fff}
+
+.chat-footer{
+  padding:12px 16px;border-top:1px solid var(--border);background:#fff;flex-shrink:0;
+}
+.chat-input-row{display:flex;align-items:center;gap:8px}
+.chat-input{
+  flex:1;border:1px solid var(--border);border-radius:20px;padding:8px 14px;
+  font-size:13px;outline:none;color:var(--text);background:var(--gray-2);
+  resize:none;max-height:80px;overflow-y:auto;
+}
+.chat-input:focus{border-color:var(--blue);background:#fff}
+.chat-send{
+  width:34px;height:34px;background:var(--blue);color:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.chat-send:hover{background:var(--blue-d)}
+.chat-disclaimer{font-size:11px;color:var(--gray-4);text-align:center;margin-top:6px}
+
+/* ─── SCREEN 3: SELF-HELP ─── */
+.selfhelp-wrap{display:flex;flex-direction:column;gap:12px;flex:1}
+.selfhelp-banner{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--green-l);border:1px solid #c3e6c3;border-radius:var(--r-lg);
+  font-size:13px;
+}
+.selfhelp-banner .banner-icon{font-size:20px}
+.steps-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.steps-header{padding:14px 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.steps-header span{font-size:16px}
+.step-item{
+  display:flex;gap:12px;padding:12px 20px;border-bottom:1px solid var(--gray-3);
+  align-items:flex-start;
+}
+.step-item:last-child{border-bottom:none}
+.step-num{
+  width:22px;height:22px;border-radius:50%;background:var(--blue-l);color:var(--blue);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+}
+.step-content{flex:1}
+.step-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.step-link{font-size:12px;color:var(--blue)}
+.docs-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.docs-header{padding:12px 20px;border-bottom:1px solid var(--border);font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.doc-row{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--gray-3);cursor:pointer}
+.doc-row:last-child{border-bottom:none}
+.doc-row:hover{background:var(--blue-xl)}
+.doc-icon{font-size:15px}
+.doc-title{font-size:13px;color:var(--blue);flex:1}
+.doc-arrow{font-size:11px;color:var(--gray-4)}
+.resolution-bar{
+  display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  flex-shrink:0;
+}
+.res-left{font-size:13px;font-weight:500}
+.res-right{display:flex;gap:8px}
+.res-btn{padding:6px 16px;border-radius:var(--r);font-size:13px;cursor:pointer;border:1px solid transparent;display:flex;align-items:center;gap:6px}
+.res-btn.yes{background:var(--green);color:#fff;border-color:var(--green)}
+.res-btn.yes:hover{background:#0e6b0e}
+.res-btn.cont{background:#fff;color:var(--text);border-color:var(--border)}
+.res-btn.cont:hover{background:var(--gray-2)}
+.res-btn.create{background:var(--blue);color:#fff;border-color:var(--blue)}
+.res-btn.create:hover{background:var(--blue-d)}
+.feedback-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.fb-btn{width:26px;height:26px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;background:var(--gray-2);border:1px solid var(--border);font-size:14px;cursor:pointer}
+.fb-btn:hover{background:var(--blue-l);border-color:var(--blue)}
+
+/* ─── SCREEN 4: REFINEMENT ─── */
+.refinement-wrap{display:flex;gap:16px;flex:1;min-height:0}
+.refinement-chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.inferred-panel{
+  width:240px;flex-shrink:0;background:#fff;border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;gap:12px;align-self:flex-start;
+}
+.inf-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.inf-field{display:flex;flex-direction:column;gap:3px}
+.inf-label{font-size:11px;color:var(--muted)}
+.inf-value{
+  font-size:13px;padding:5px 10px;background:var(--blue-xl);
+  border:1px solid var(--blue-l);border-radius:var(--r);color:var(--text);display:flex;align-items:center;justify-content:space-between;
+}
+.inf-edit{font-size:11px;color:var(--blue);cursor:pointer}
+.inf-edit:hover{text-decoration:underline}
+.inf-confidence{font-size:11px;color:var(--green);display:flex;align-items:center;gap:3px}
+.inf-sev{display:flex;gap:4px}
+.sev-dot{
+  flex:1;height:6px;border-radius:3px;background:var(--gray-3);
+}
+.sev-dot.active.s1{background:var(--green)}
+.sev-dot.active.s2{background:#ffaa00}
+.sev-dot.active.s3{background:var(--orange)}
+.sev-dot.active.s4{background:var(--red)}
+
+/* ─── SCREEN 5: CASE CREATION ─── */
+.case-wrap{display:flex;flex-direction:column;gap:16px;flex:1}
+.case-header-card{
+  background:linear-gradient(135deg,var(--blue-xl) 0%,#f5f0ff 100%);
+  border:1px solid var(--blue-l);border-radius:var(--r-lg);padding:16px 20px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.case-ai-icon{font-size:22px}
+.case-header-text h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.case-header-text p{font-size:13px;color:var(--muted);line-height:1.5}
+.case-form-card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.form-row{display:flex;gap:16px}
+.form-field{display:flex;flex-direction:column;gap:4px;flex:1}
+.form-label{font-size:12px;font-weight:600;color:var(--text)}
+.form-label .req{color:var(--red)}
+.form-input{
+  padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);
+  font-size:13px;color:var(--text);outline:none;background:#fff;
+}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l)}
+.form-input.prefilled{background:var(--blue-xl);border-color:var(--blue-l)}
+.form-textarea{
+  padding:8px 10px;border:1px solid var(--border);border-radius:var(--r);
+  font-size:13px;color:var(--text);outline:none;resize:vertical;min-height:80px;background:#fff;
+}
+.form-textarea.prefilled{background:var(--blue-xl);border-color:var(--blue-l)}
+.prefill-note{font-size:11px;color:var(--blue);display:flex;align-items:center;gap:3px}
+.severity-row{display:flex;gap:8px}
+.sev-option{
+  flex:1;padding:8px;border:1px solid var(--border);border-radius:var(--r);
+  text-align:center;cursor:pointer;transition:all .15s;
+}
+.sev-option:hover{border-color:var(--blue);background:var(--blue-l)}
+.sev-option.selected{border-color:var(--blue);background:var(--blue-l);font-weight:600}
+.sev-option .sev-label{font-size:12px;font-weight:600}
+.sev-option .sev-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.sev-option.sev-c .sev-label{color:var(--green)}
+.sev-option.sev-b .sev-label{color:var(--orange)}
+.sev-option.sev-a .sev-label{color:var(--red)}
+.case-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:4px}
+.btn-primary{padding:8px 20px;background:var(--blue);color:#fff;border-radius:var(--r);font-size:13px;font-weight:600}
+.btn-primary:hover{background:var(--blue-d)}
+.btn-secondary{padding:8px 16px;background:#fff;color:var(--text);border:1px solid var(--border);border-radius:var(--r);font-size:13px}
+.btn-secondary:hover{background:var(--gray-2)}
+
+/* ─── SCREEN 5B: CONFIRMATION ─── */
+.confirm-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:20px;text-align:center}
+.confirm-icon{font-size:52px}
+.confirm-title{font-size:22px;font-weight:600}
+.confirm-sub{font-size:14px;color:var(--muted);max-width:480px;line-height:1.6}
+.confirm-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:16px 24px;width:100%;max-width:440px;text-align:left;
+  display:flex;flex-direction:column;gap:8px;
+}
+.confirm-row{display:flex;justify-content:space-between;font-size:13px}
+.confirm-row .clabel{color:var(--muted)}
+.confirm-row .cval{font-weight:500}
+.confirm-cta{display:flex;gap:10px}
+
+/* ── SCREEN TRANSITIONS ── */
+.fade-in{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gray-4);border-radius:3px}
+
+/* ── FLOW NAV ── */
+.flow-nav{
+  position:fixed;bottom:20px;right:24px;display:flex;align-items:center;gap:8px;
+  background:#fff;border:1px solid var(--border);border-radius:20px;padding:6px 12px;
+  box-shadow:var(--shadow);z-index:500;font-size:12px;
+}
+.flow-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--gray-3);cursor:pointer;transition:all .2s;
+}
+.flow-dot.active{background:var(--blue);transform:scale(1.3)}
+.flow-dot:hover:not(.active){background:var(--gray-4)}
+.flow-label{font-size:11px;color:var(--muted);margin:0 4px}
+
+/* ── MODAL / OVERLAY ── */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:400;
+  align-items:center;justify-content:center;
+}
+.overlay.show{display:flex}
+.modal{
+  background:#fff;border-radius:var(--r-lg);padding:24px;max-width:400px;width:90%;
+  box-shadow:0 8px 32px rgba(0,0,0,.2);
+}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.modal p{font-size:13px;color:var(--muted);line-height:1.5}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ TOP BAR ══════════════════════════════════ -->
+<header class="topbar">
+  <span class="tb-logo">Engage Center</span>
+  <div class="tb-right">
+    <div class="tb-icon" title="Notifications">🔔</div>
+    <div class="tb-icon" title="Settings">⚙️</div>
+    <div class="tb-icon" title="Help">❓</div>
+    <div class="tb-user">
+      <div class="tb-user-info">
+        <div class="tb-user-name">Admin@planya.la</div>
+        <div class="tb-user-sub">PLANYA (PLANYA.LA)</div>
+      </div>
+      <div class="tb-avatar">A</div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════ BODY ══════════════════════════════════ -->
+<div class="body">
+
+  <!-- ── LEFT NAV ── -->
+  <nav class="sidenav">
+    <div class="nav-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Search"/>
+    </div>
+
+    <div class="nav-solo" onclick="goTo(1)">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </div>
+
+    <div class="nav-group open" id="ng-support">
+      <div class="nav-group-header" onclick="toggleGroup('ng-support')">
+        <span class="nav-chevron">▶</span>Support
+      </div>
+      <div class="nav-children">
+        <div class="nav-item active" id="nav-help" onclick="goTo(1)">
+          <span class="nav-icon">🤖</span>Help + Support
+        </div>
+        <div class="nav-item" onclick="goTo(1)">
+          <span class="nav-icon">📋</span>Support Requests
+        </div>
+        <div class="nav-item" onclick="goTo(1)">
+          <span class="nav-icon">📊</span>Support Insights
+        </div>
+        <div class="nav-item" onclick="goTo(1)">
+          <span class="nav-icon">🔑</span>Access Ids
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-group open" id="ng-azure">
+      <div class="nav-group-header" onclick="toggleGroup('ng-azure')">
+        <span class="nav-chevron">▶</span>Azure Health
+      </div>
+      <div class="nav-children">
+        <div class="nav-item"><span class="nav-icon">📈</span>Services Dashboard</div>
+        <div class="nav-item"><span class="nav-icon">🔄</span>Resiliency Recommendations</div>
+      </div>
+    </div>
+
+    <div class="nav-group" id="ng-it">
+      <div class="nav-group-header" onclick="toggleGroup('ng-it')">
+        <span class="nav-chevron">▶</span>IT Health
+      </div>
+      <div class="nav-children">
+        <div class="nav-item"><span class="nav-icon">🔎</span>Assessments Overview</div>
+        <div class="nav-item"><span class="nav-icon">⏸️</span>Offline Assessments</div>
+      </div>
+    </div>
+
+    <div class="nav-group" id="ng-users">
+      <div class="nav-group-header" onclick="toggleGroup('ng-users')">
+        <span class="nav-chevron">▶</span>User Management
+      </div>
+      <div class="nav-children">
+        <div class="nav-item"><span class="nav-icon">👤</span>Users</div>
+        <div class="nav-item"><span class="nav-icon">👥</span>Groups</div>
+        <div class="nav-item"><span class="nav-icon">⚡</span>Reactive Services</div>
+      </div>
+    </div>
+
+    <div class="nav-group" id="ng-settings">
+      <div class="nav-group-header" onclick="toggleGroup('ng-settings')">
+        <span class="nav-chevron">▶</span>Settings
+      </div>
+      <div class="nav-children">
+        <div class="nav-item"><span class="nav-icon">👤</span>My Profile</div>
+        <div class="nav-item"><span class="nav-icon">📄</span>Manage Agreements</div>
+        <div class="nav-item"><span class="nav-icon">⚙️</span>Features</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- Page header -->
+    <div class="sub-header">
+      <div class="sh-left">
+        <div style="display:flex;flex-direction:column;gap:1px">
+          <span class="breadcrumb">Home &rsaquo; Engage Center</span>
+          <span class="page-title">Engage Center | Help + Support <span style="font-size:13px;color:var(--muted);font-weight:400">···</span></span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer">
+          <span style="font-size:12px">🔍 Preview</span>
+          <div style="width:32px;height:16px;background:var(--blue);border-radius:8px;display:flex;align-items:center;padding:2px;cursor:pointer">
+            <div style="width:12px;height:12px;background:#fff;border-radius:50%;margin-left:auto"></div>
+          </div>
+        </label>
+        <span style="font-size:12px;color:var(--muted)">Turn off Support AI Assistant</span>
+        <button class="sh-close" title="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- Sub nav -->
+    <div class="page-subnav">
+      <span class="tenant-tag">Currently viewing <strong>Contoso Finance</strong> (<a href="#" class="tenant-link">change</a>)</span>
+      <div class="snav-sep"></div>
+      <button class="snav-btn" onclick="goTo(2)"><span>💬</span> Start a new conversation</button>
+      <button class="snav-btn"><span>📞</span> Phone support</button>
+      <button class="snav-btn"><span>💡</span> Give feedback</button>
+    </div>
+
+    <!-- ════════════════ CONTENT AREA ════════════════ -->
+    <div class="content-area">
+
+      <!-- ───── SCREEN 1: LANDING ───── -->
+      <div class="screen active fade-in" id="screen-1">
+
+        <div class="info-banner">
+          <span>ℹ️</span>
+          <span>More languages are now available for your support experience. Visit the <a href="#">localization guide</a> or <a href="#">change your language</a>.</span>
+          <button style="margin-left:auto;background:transparent;font-size:15px;color:var(--muted);cursor:pointer" onclick="this.closest('.info-banner').remove()">✕</button>
+        </div>
+
+        <div class="landing-hero">
+          <div style="width:52px;height:52px;background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px">🤖</div>
+          <h2>Support AI Assistant</h2>
+          <p>Describe your issue in plain language — I'll troubleshoot, find docs, and help you create a support request if needed. No filters required.</p>
+
+          <div class="ai-input-wrap">
+            <input type="text" id="landing-input" placeholder="e.g. I can't log into my Windows Server 2025 — getting access denied…"
+                   onkeydown="if(event.key==='Enter')sendLanding()"/>
+            <button class="ai-send-btn" onclick="sendLanding()">➤</button>
+          </div>
+
+          <div class="suggested-prompts">
+            <div class="prompt-chip" onclick="setAndSend('I can\'t log into my server — access denied')">🔐 I can't log into my server</div>
+            <div class="prompt-chip" onclick="setAndSend('My Azure VM is running slow and timing out')">⚡ Azure VM running slow</div>
+            <div class="prompt-chip" onclick="setAndSend('Malicious activity suspected on one of my servers')">🚨 Suspected malicious activity</div>
+            <div class="prompt-chip" onclick="setAndSend('I need to create a support request')">📋 Create a support request</div>
+          </div>
+        </div>
+
+        <div class="landing-links">
+          <div class="land-link-card" onclick="goTo(1)">
+            <div class="llc-icon">📋</div>
+            <div class="llc-text">
+              <h4>Support Requests</h4>
+              <p>View and manage existing support tickets</p>
+            </div>
+          </div>
+          <div class="land-link-card" onclick="goTo(1)">
+            <div class="llc-icon">📊</div>
+            <div class="llc-text">
+              <h4>Support Insights</h4>
+              <p>Analytics and trends across your support history</p>
+            </div>
+          </div>
+          <div class="land-link-card" onclick="goTo(1)">
+            <div class="llc-icon">📞</div>
+            <div class="llc-text">
+              <h4>Phone Support</h4>
+              <p>Speak with a support engineer directly</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── SCREEN 2: CONVERSATION ───── -->
+      <div class="screen fade-in" id="screen-2" style="height:calc(100vh - 180px)">
+        <div class="chat-wrap" style="flex:1">
+          <div class="chat-header">
+            <div class="chat-title">
+              <div style="width:28px;height:28px;background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px">🤖</div>
+              Support AI Assistant
+              <div class="ai-dot"></div>
+            </div>
+            <div class="chat-meta" id="chat-meta-chips" style="display:none">
+              <span style="font-size:11px;color:var(--muted)">Inferred:</span>
+              <div class="meta-chip editable" title="Click to edit">Windows Servers ✏️</div>
+              <div class="meta-chip editable" title="Click to edit">Sev C 🔽</div>
+              <div class="meta-chip editable" title="Click to edit">Authentication ✏️</div>
+            </div>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+            <!-- messages injected by JS -->
+          </div>
+
+          <div class="chat-footer">
+            <div class="chat-input-row">
+              <textarea class="chat-input" id="chat-input" rows="1" placeholder="Type your reply…"
+                        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+              <button class="chat-send" onclick="sendChat()">➤</button>
+            </div>
+            <div class="chat-disclaimer">AI-generated responses · Use publicly available info · <a href="#">Privacy notice</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── SCREEN 3: SELF-HELP RESULTS ───── -->
+      <div class="screen fade-in" id="screen-3">
+
+        <div class="selfhelp-wrap">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <div style="width:32px;height:32px;background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">🤖</div>
+            <div>
+              <div style="font-size:13px;line-height:1.6;background:var(--bot-bg);border:1px solid var(--border);border-radius:var(--r-lg);border-top-left-radius:2px;padding:12px 16px;max-width:640px">
+                I found some troubleshooting steps for <strong>Windows Server 2025 authentication issues</strong>. Let's work through these before creating a support request — this resolves ~70% of similar cases.
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+                <span style="font-size:11px;color:var(--muted)">Was this helpful?</span>
+                <button class="fb-btn" title="Helpful" onclick="this.style.background='var(--green-l)';this.style.borderColor='var(--green)'">👍</button>
+                <button class="fb-btn" title="Not helpful" onclick="this.style.background='#fde7e9';this.style.borderColor='var(--red)'">👎</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="steps-card">
+            <div class="steps-header"><span>🔧</span> Recommended Troubleshooting Steps</div>
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <div class="step-title">Verify account is not locked out</div>
+                <div class="step-desc">Run <code style="background:var(--gray-2);padding:1px 5px;border-radius:3px">Get-ADUser -Identity username -Properties LockedOut</code> in PowerShell. If locked, unlock with <code style="background:var(--gray-2);padding:1px 5px;border-radius:3px">Unlock-ADAccount -Identity username</code>.</div>
+                <a class="step-link" href="#">📄 Detailed guide →</a>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <div class="step-title">Check local security policy — deny logon settings</div>
+                <div class="step-desc">Open Local Security Policy → Local Policies → User Rights Assignment. Verify the user is not in "Deny log on locally" or "Deny access to this computer from the network".</div>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <div class="step-title">Review Windows Event Viewer for error 4625</div>
+                <div class="step-desc">Event ID 4625 captures failed logins. Check Security logs for failure codes (0xC000006A = wrong password, 0xC0000234 = account locked).</div>
+                <a class="step-link" href="#">📄 Event ID reference →</a>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <div class="step-title">Verify Kerberos ticket expiry and clock skew</div>
+                <div class="step-desc">Kerberos authentication fails if the system clock differs by more than 5 minutes from the domain controller. Run <code style="background:var(--gray-2);padding:1px 5px;border-radius:3px">w32tm /query /status</code>.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="docs-card">
+            <div class="docs-header">📚 Related Documentation</div>
+            <div class="doc-row"><span class="doc-icon">📄</span><span class="doc-title">Troubleshoot logon failures on Windows Server</span><span class="doc-arrow">↗</span></div>
+            <div class="doc-row"><span class="doc-icon">📄</span><span class="doc-title">Windows Server 2025 authentication changes</span><span class="doc-arrow">↗</span></div>
+            <div class="doc-row"><span class="doc-icon">📄</span><span class="doc-title">Azure AD Hybrid Join troubleshooting guide</span><span class="doc-arrow">↗</span></div>
+          </div>
+
+          <div class="resolution-bar">
+            <div>
+              <div class="res-left">Did these steps resolve your issue?</div>
+              <div class="feedback-row" style="margin-top:4px">
+                <button class="fb-btn" onclick="markResolved()">👍</button>
+                <button class="fb-btn">👎</button>
+                <span>Rate these suggestions</span>
+              </div>
+            </div>
+            <div class="res-right">
+              <button class="res-btn yes" onclick="markResolved()">✅ Yes, resolved</button>
+              <button class="res-btn cont" onclick="goTo(4)">🔄 Continue troubleshooting</button>
+              <button class="res-btn create" onclick="goTo(5)">➡️ Create support request</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── SCREEN 4: PROGRESSIVE REFINEMENT ───── -->
+      <div class="screen fade-in" id="screen-4" style="height:calc(100vh - 180px)">
+        <div class="refinement-wrap" style="flex:1;min-height:0">
+          <div class="refinement-chat" style="flex:1;min-height:0">
+            <div class="chat-wrap" style="flex:1">
+              <div class="chat-header">
+                <div class="chat-title">
+                  <div style="width:28px;height:28px;background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px">🤖</div>
+                  Continuing troubleshooting…
+                  <div class="ai-dot"></div>
+                </div>
+              </div>
+              <div class="chat-messages" id="refine-messages">
+                <div class="msg bot">
+                  <div class="msg-avatar">🤖</div>
+                  <div>
+                    <div class="msg-bubble">Let's dig deeper. Can you confirm:<br><br>
+                      <strong>1.</strong> Is this happening for all users or just specific accounts?<br>
+                      <strong>2.</strong> Did this start after a recent update or change?<br>
+                      <strong>3.</strong> Are you seeing this locally, remotely, or both?
+                    </div>
+                    <div class="chat-chips" style="margin-top:8px">
+                      <div class="chat-chip" onclick="refineReply('All users are affected')">All users affected</div>
+                      <div class="chat-chip" onclick="refineReply('Only specific accounts')">Only specific accounts</div>
+                      <div class="chat-chip" onclick="refineReply('Started after Windows Update')">After recent update</div>
+                      <div class="chat-chip" onclick="goTo(5)">Skip to case creation</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-footer">
+                <div class="chat-input-row">
+                  <textarea class="chat-input" id="refine-input" rows="1" placeholder="Type your reply…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();refineReply(null)}"></textarea>
+                  <button class="chat-send" onclick="refineReply(null)">➤</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inferred metadata panel -->
+          <div class="inferred-panel">
+            <div class="inf-title">AI Inferred Details</div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.4">These values are auto-filled from your conversation. Edit if incorrect.</div>
+
+            <div class="inf-field">
+              <div class="inf-label">Product Family</div>
+              <div class="inf-value">Windows Servers <span class="inf-edit">Edit</span></div>
+              <div class="inf-confidence">✓ High confidence</div>
+            </div>
+            <div class="inf-field">
+              <div class="inf-label">Product / Service</div>
+              <div class="inf-value">Windows Server 2025 <span class="inf-edit">Edit</span></div>
+              <div class="inf-confidence">✓ High confidence</div>
+            </div>
+            <div class="inf-field">
+              <div class="inf-label">Problem Type</div>
+              <div class="inf-value">Authentication / Access <span class="inf-edit">Edit</span></div>
+              <div class="inf-confidence">✓ High confidence</div>
+            </div>
+            <div class="inf-field">
+              <div class="inf-label">Severity</div>
+              <div class="inf-sev">
+                <div class="sev-dot active s1"></div>
+                <div class="sev-dot active s1"></div>
+                <div class="sev-dot"></div>
+                <div class="sev-dot"></div>
+              </div>
+              <div style="font-size:11px;color:var(--muted)">Sev C — Business impact</div>
+            </div>
+            <div class="inf-field">
+              <div class="inf-label">Contact Method</div>
+              <div class="inf-value">Email <span class="inf-edit">Edit</span></div>
+            </div>
+
+            <button class="btn-primary" style="width:100%;margin-top:4px" onclick="goTo(5)">➡️ Create case with these details</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── SCREEN 5: CASE CREATION ───── -->
+      <div class="screen fade-in" id="screen-5">
+        <div class="case-wrap">
+          <div class="case-header-card">
+            <div class="case-ai-icon">🤖</div>
+            <div class="case-header-text">
+              <h3>Create Support Request — Pre-filled by AI</h3>
+              <p>I've filled in the details based on our conversation. Review and submit — or edit any field before submitting.</p>
+            </div>
+          </div>
+
+          <div class="case-form-card">
+            <div style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-size:11px">Issue Details</div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label">Product Family <span class="req">*</span></label>
+                <select class="form-input prefilled"><option>Windows Servers</option><option>Azure</option><option>Microsoft 365</option></select>
+                <span class="prefill-note">✦ Auto-filled from conversation</span>
+              </div>
+              <div class="form-field">
+                <label class="form-label">Product or Service <span class="req">*</span></label>
+                <select class="form-input prefilled"><option>Windows Server 2025</option><option>Windows Server 2022</option></select>
+                <span class="prefill-note">✦ Auto-filled from conversation</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label">Problem Type <span class="req">*</span></label>
+                <select class="form-input prefilled"><option>Authentication / Access denied</option><option>Performance</option><option>Connectivity</option></select>
+                <span class="prefill-note">✦ Auto-filled from conversation</span>
+              </div>
+              <div class="form-field">
+                <label class="form-label">Problem Subtype <span class="req">*</span></label>
+                <select class="form-input prefilled"><option>Login failure — access denied</option><option>Account locked</option><option>Kerberos error</option></select>
+                <span class="prefill-note">✦ Auto-filled from conversation</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Issue Summary <span class="req">*</span></label>
+              <input class="form-input prefilled" type="text" value="Windows Server 2025 — access denied login failure for all users"/>
+              <span class="prefill-note">✦ AI-generated summary — edit as needed</span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Detailed Description</label>
+              <textarea class="form-textarea prefilled" rows="4">User is experiencing "Access Denied" errors when attempting to log into Windows Server 2025. The issue affects all users and began recently. Initial troubleshooting steps (account lock check, security policy review, event viewer 4625 analysis) did not resolve the issue. Kerberos authentication suspected.</textarea>
+              <span class="prefill-note">✦ AI-generated from conversation history</span>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label">Severity</label>
+              <div class="severity-row">
+                <div class="sev-option sev-a"><div class="sev-label">Sev A</div><div class="sev-desc">Critical / Prod down</div></div>
+                <div class="sev-option sev-b"><div class="sev-label">Sev B</div><div class="sev-desc">Significant impact</div></div>
+                <div class="sev-option sev-c selected"><div class="sev-label">Sev C</div><div class="sev-desc">Business impact</div></div>
+                <div class="sev-option"><div class="sev-label">Sev D</div><div class="sev-desc">Minimal impact</div></div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label">Contact Name <span class="req">*</span></label>
+                <input class="form-input prefilled" type="text" value="Admin@planya.la"/>
+              </div>
+              <div class="form-field">
+                <label class="form-label">Preferred Contact Method</label>
+                <select class="form-input"><option>Email</option><option>Phone</option></select>
+              </div>
+            </div>
+
+            <div class="case-actions">
+              <button class="btn-secondary" onclick="goTo(4)">← Back</button>
+              <button class="btn-secondary" onclick="goTo(1)">Save as draft</button>
+              <button class="btn-primary" onclick="submitCase()">Submit support request →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ───── SCREEN 5B: CONFIRMATION ───── -->
+      <div class="screen fade-in" id="screen-confirm">
+        <div class="confirm-wrap">
+          <div class="confirm-icon">✅</div>
+          <div class="confirm-title">Support Request Submitted</div>
+          <div class="confirm-sub">Your case has been created and assigned to the Windows Server support team. You'll receive updates via email. Average response time: <strong>4–8 hours</strong>.</div>
+          <div class="confirm-card">
+            <div class="confirm-row"><span class="clabel">Case ID</span><span class="cval" style="color:var(--blue)">#SR-2026-048231</span></div>
+            <div class="confirm-row"><span class="clabel">Product</span><span class="cval">Windows Server 2025</span></div>
+            <div class="confirm-row"><span class="clabel">Issue</span><span class="cval">Authentication / Access denied</span></div>
+            <div class="confirm-row"><span class="clabel">Severity</span><span class="cval">Sev C</span></div>
+            <div class="confirm-row"><span class="clabel">Submitted</span><span class="cval">Today, 2:47 PM</span></div>
+            <div class="confirm-row"><span class="clabel">Status</span><span class="cval" style="color:var(--green)">● Assigned to engineer</span></div>
+          </div>
+          <div class="confirm-cta">
+            <button class="btn-secondary" onclick="goTo(1)">Return to Help + Support</button>
+            <button class="btn-primary">View support request →</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">Rate your experience: <button class="fb-btn" style="display:inline-flex;vertical-align:middle">👍</button> <button class="fb-btn" style="display:inline-flex;vertical-align:middle">👎</button></div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </main>
+</div>
+
+<!-- ════════ FLOW NAVIGATOR ════════ -->
+<div class="flow-nav">
+  <span class="flow-label">Screens:</span>
+  <div class="flow-dot active" onclick="goTo(1)" title="1. Landing"></div>
+  <div class="flow-dot" onclick="goTo(2)" title="2. Conversation"></div>
+  <div class="flow-dot" onclick="goTo(3)" title="3. Self-Help Results"></div>
+  <div class="flow-dot" onclick="goTo(4)" title="4. Progressive Refinement"></div>
+  <div class="flow-dot" onclick="goTo(5)" title="5. Case Creation"></div>
+  <div class="flow-dot" onclick="goTo('confirm')" title="Confirmation"></div>
+</div>
+
+<!-- ════════ SCRIPT ════════ -->
+<script>
+// ── SCREEN ROUTING ──
+const SCREENS={1:'screen-1',2:'screen-2',3:'screen-3',4:'screen-4',5:'screen-5','confirm':'screen-confirm'};
+let current=1;
+
+function goTo(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(SCREENS[n]);
+  if(el){el.classList.add('active');el.classList.remove('fade-in');void el.offsetWidth;el.classList.add('fade-in');}
+  current=n;
+  // update flow dots
+  const dots=document.querySelectorAll('.flow-dot');
+  const keys=Object.keys(SCREENS);
+  dots.forEach((d,i)=>{d.classList.toggle('active',keys[i]==String(n))});
+}
+
+// ── NAV GROUP TOGGLE ──
+function toggleGroup(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── LANDING INPUT ──
+function setAndSend(text){
+  document.getElementById('landing-input').value=text;
+  sendLanding();
+}
+function sendLanding(){
+  const val=document.getElementById('landing-input').value.trim();
+  if(!val)return;
+  goTo(2);
+  setTimeout(()=>initChat(val),150);
+}
+
+// ── CHAT ──
+let chatPhase=0;
+const chatFlow=[
+  {role:'bot',delay:800,text:'Got it — I\'m looking into <strong>"'+'{USER_MSG}'+'"</strong>.<br><br>A few quick questions to help me narrow this down:<br><br><strong>1.</strong> Which Windows Server version is affected?<br><strong>2.</strong> Is this a domain-joined server?',chips:['Windows Server 2025','Windows Server 2022','Not sure']},
+  {role:'bot',delay:900,text:'Thanks! And is this affecting <strong>all users</strong> on the server, or only <strong>specific accounts</strong>?',chips:['All users','Specific accounts only','Admin accounts only']},
+  {role:'bot',delay:800,text:'Understood. I\'ve identified this as a likely <strong>authentication / access denied</strong> issue on <strong>Windows Server 2025</strong>.<br><br>Let me surface some targeted troubleshooting steps.',action:'selfhelp'},
+];
+let userMsg='';
+
+function initChat(msg){
+  userMsg=msg;
+  const msgs=document.getElementById('chat-messages');
+  msgs.innerHTML='';
+  chatPhase=0;
+  appendMsg('user',msg,msgs);
+  setTimeout(()=>playBotMsg(msgs),600);
+}
+
+function playBotMsg(msgs){
+  if(chatPhase>=chatFlow.length)return;
+  const step=chatFlow[chatPhase];
+  const text=step.text.replace('{USER_MSG}',userMsg);
+  showTyping(msgs,()=>{
+    appendMsg('bot',text,msgs,step.chips,step.action);
+    if(step.action==='selfhelp'){
+      // show inferred chips in header
+      document.getElementById('chat-meta-chips').style.display='flex';
+    }
+    chatPhase++;
+  },step.delay);
+}
+
+function appendMsg(role,text,container,chips,action){
+  const wrap=document.createElement('div');
+  wrap.className='msg '+role;
+  const avatar=document.createElement('div');
+  avatar.className='msg-avatar';
+  avatar.textContent=role==='bot'?'🤖':'A';
+  const inner=document.createElement('div');
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+  bubble.innerHTML=text;
+  inner.appendChild(bubble);
+  if(chips){
+    const row=document.createElement('div');
+    row.className='chat-chips';
+    chips.forEach(c=>{
+      const btn=document.createElement('button');
+      btn.className='chat-chip';
+      btn.textContent=c;
+      btn.onclick=()=>{
+        appendMsg('user',c,container);
+        row.remove();
+        setTimeout(()=>playBotMsg(container),500);
+      };
+      row.appendChild(btn);
+    });
+    inner.appendChild(row);
+  }
+  if(action==='selfhelp'){
+    const btn=document.createElement('button');
+    btn.className='chat-chip action-create';
+    btn.style.marginTop='8px';
+    btn.textContent='📋 View self-help results →';
+    btn.onclick=()=>goTo(3);
+    inner.appendChild(btn);
+  }
+  wrap.appendChild(avatar);
+  wrap.appendChild(inner);
+  container.appendChild(wrap);
+  container.scrollTop=container.scrollHeight;
+}
+
+function showTyping(container,cb,delay){
+  const wrap=document.createElement('div');
+  wrap.className='msg bot';
+  const avatar=document.createElement('div');
+  avatar.className='msg-avatar';
+  avatar.textContent='🤖';
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+  bubble.innerHTML='<div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  wrap.appendChild(avatar);wrap.appendChild(bubble);
+  container.appendChild(wrap);
+  container.scrollTop=container.scrollHeight;
+  setTimeout(()=>{wrap.remove();cb();},delay||800);
+}
+
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const val=inp.value.trim();
+  if(!val)return;
+  inp.value='';
+  const msgs=document.getElementById('chat-messages');
+  appendMsg('user',val,msgs);
+  setTimeout(()=>playBotMsg(msgs),500);
+}
+
+// ── REFINEMENT CHAT ──
+let refinePhase=0;
+const refineFlow=[
+  {role:'bot',delay:700,text:'Thanks — <strong>all users affected</strong> points strongly to a <strong>domain-level policy or service account issue</strong>, not a per-user problem.<br><br>I\'ve updated the inferred severity to <strong>Sev B</strong>. Would you like me to check for any known Active Directory issues affecting Contoso Finance?',chips:['Yes, check AD issues','No, create case now']},
+  {role:'bot',delay:800,text:'I found a <strong>known service advisory</strong> related to Kerberos ticket renewal failures affecting Windows Server 2025 domain controllers (Advisory ID: SA-2026-0412). This may be your root cause.<br><br>Recommendation: Apply KB5023706 hotfix before escalating.',chips:['I\'ll try the hotfix','Create case with this context']},
+];
+
+function refineReply(text){
+  const inp=document.getElementById('refine-input');
+  const val=text||inp.value.trim();
+  if(!val)return;
+  inp.value='';
+  const msgs=document.getElementById('refine-messages');
+  appendMsg('user',val,msgs);
+  if(refinePhase<refineFlow.length){
+    const step=refineFlow[refinePhase];
+    showTyping(msgs,()=>{
+      appendMsg('bot',step.text,msgs,step.chips);
+      refinePhase++;
+    },step.delay);
+  } else {
+    showTyping(msgs,()=>{
+      appendMsg('bot','Based on everything we\'ve discussed, I have enough context to create a detailed support request. Ready to proceed?',msgs,['Create case now','Continue chatting']);
+    },700);
+  }
+}
+
+// ── MARK RESOLVED ──
+function markResolved(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.createElement('div');
+  el.className='screen active fade-in';
+  el.style.alignItems='center';el.style.justifyContent='center';el.style.flex='1';
+  el.innerHTML=`
+    <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px">
+      <div style="font-size:52px">🎉</div>
+      <div style="font-size:22px;font-weight:600">Issue Resolved!</div>
+      <div style="font-size:14px;color:var(--muted);max-width:400px">
+        Great news! No support request was needed. Your feedback helps improve the AI assistant.
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn-secondary" onclick="goTo(1)">Return to Help + Support</button>
+        <button class="btn-primary" onclick="goTo(2)">Ask another question</button>
+      </div>
+    </div>`;
+  document.querySelector('.content-area').appendChild(el);
+  document.querySelectorAll('.flow-dot').forEach(d=>d.classList.remove('active'));
+}
+
+// ── CASE SUBMIT ──
+function submitCase(){
+  goTo('confirm');
+}
+
+// ── SEVERITY SELECTION ──
+document.querySelectorAll('.sev-option').forEach(el=>{
+  el.addEventListener('click',function(){
+    this.closest('.severity-row').querySelectorAll('.sev-option').forEach(e=>e.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+
+// ── INITIAL SETUP ──
+document.addEventListener('DOMContentLoaded',()=>{
+  // open nav groups by default
+  ['ng-support'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>

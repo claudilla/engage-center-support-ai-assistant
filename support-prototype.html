@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Microsoft Self-Service Support</title>
+<style>
+:root{--blue:#0078d4;--blue-dark:#005a9e;--blue-light:#deecf9;--green:#107c10;--red:#d13438;--gray:#f3f2f1;--gray-d:#605e5c;--border:#edebe9;--text:#201f1e;--shadow:0 2px 8px rgba(0,0,0,.12);--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#faf9f8;color:var(--text);min-height:100vh}
+button{cursor:pointer;font-family:inherit}
+/* NAV */
+nav{background:var(--blue);padding:0 32px;height:48px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-size:15px;font-weight:600}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-right span{color:rgba(255,255,255,.85);font-size:13px;cursor:pointer}
+.avatar{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--blue);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* LAYOUT */
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+/* PROGRESS */
+.prog-bar{display:flex;align-items:center;margin-bottom:32px}
+.prog-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.prog-step:not(:last-child)::after{content:'';position:absolute;top:15px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+.prog-step.done:not(:last-child)::after{background:var(--blue)}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--border);color:var(--gray-d);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;transition:all .3s}
+.prog-step.active .dot{background:var(--blue);color:#fff;box-shadow:0 0 0 4px var(--blue-light)}
+.prog-step.done .dot{background:var(--blue);color:#fff}
+.step-lbl{font-size:11px;color:var(--gray-d);margin-top:6px;white-space:nowrap}
+.prog-step.active .step-lbl{color:var(--blue);font-weight:600}
+/* CARD */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:28px 32px;animation:fs .3s ease}
+@keyframes fs{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:24px;font-weight:600;margin-bottom:6px}
+h2{font-size:20px;font-weight:600;margin-bottom:16px}
+.sub{color:var(--gray-d);font-size:14px;margin-bottom:24px;line-height:1.5}
+/* SEARCH */
+.srch-wrap{position:relative;margin-bottom:28px}
+.srch-wrap input{width:100%;padding:14px 52px 14px 18px;font-size:15px;border:1.5px solid #c8c6c4;border-radius:6px;outline:none;font-family:inherit;transition:border-color .2s,box-shadow .2s}
+.srch-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light)}
+.srch-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--blue);font-size:20px;padding:4px;cursor:pointer}
+.sugs{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:var(--shadow);z-index:50;display:none}
+.sugs.show{display:block}
+.sug-item{padding:10px 16px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s}
+.sug-item:hover{background:var(--blue-light)}
+/* TOPIC TILES */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{border:1.5px solid var(--border);border-radius:8px;padding:18px 16px;cursor:pointer;text-align:left;background:#fff;transition:all .2s;display:flex;flex-direction:column;gap:8px}
+.tile:hover{border-color:var(--blue);background:var(--blue-light);transform:translateY(-2px);box-shadow:var(--shadow)}
+.tile-icon{font-size:24px}
+.tile-title{font-size:14px;font-weight:600}
+.tile-desc{font-size:12px;color:var(--gray-d)}
+/* AI BADGE */
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#0078d4,#8764b8);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:16px}
+/* TRIAGE */
+.tq-label{font-size:18px;font-weight:600;margin-bottom:20px;line-height:1.4}
+.tq-opts{display:flex;flex-direction:column;gap:10px}
+.tq-opt{padding:14px 18px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:14px;text-align:left;background:#fff;transition:all .2s;display:flex;align-items:center;gap:12px}
+.tq-opt:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
+.tq-opt .oi{font-size:20px;flex-shrink:0}
+.triage-ctx{background:var(--blue-light);border-left:3px solid var(--blue);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:20px;font-size:13px;color:#004578}
+/* AI CHAT */
+.ai-chat{background:var(--gray);border-radius:8px;padding:16px;margin-bottom:20px}
+.ai-msg{display:flex;gap:12px}
+.ai-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#0078d4,#8764b8);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:#fff;font-weight:700}
+.ai-bub{background:#fff;border-radius:0 8px 8px 8px;padding:10px 14px;font-size:14px;line-height:1.6;border:1px solid var(--border);flex:1}
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{background:var(--blue-light);color:var(--blue);border-radius:20px;padding:4px 14px;font-size:12px;font-weight:600}
+/* STEPS */
+.steps-list{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.step-item{border:1.5px solid var(--border);border-radius:8px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;background:#fff;transition:all .3s}
+.step-item.done-step{border-color:var(--green);background:#f1faf1}
+.step-item.cur-step{border-color:var(--blue);background:var(--blue-light)}
+.s-check{width:26px;height:26px;border-radius:50%;border:2px solid #c8c6c4;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:13px;transition:all .2s}
+.step-item.done-step .s-check{background:var(--green);border-color:var(--green);color:#fff}
+.step-item.cur-step .s-check{border-color:var(--blue)}
+.s-body{flex:1}
+.s-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.s-detail{font-size:13px;color:var(--gray-d);line-height:1.5}
+.s-fb{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--gray-d)}
+.fb-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:2px 10px;cursor:pointer;font-size:12px;font-family:inherit;transition:all .15s}
+.fb-btn:hover,.fb-btn.on{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+/* STEP PROGRESS */
+.spg{margin-bottom:20px}
+.spg-lbl{font-size:12px;color:var(--gray-d);margin-bottom:6px}
+.spg-bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden}
+.spg-fill{height:100%;background:var(--blue);border-radius:4px;transition:width .5s}
+/* CONTEXT TRAIL */
+.ctx-trail{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:20px;font-size:12px;color:var(--gray-d)}
+.ctx-trail span{color:var(--text);background:var(--gray);padding:3px 10px;border-radius:12px}
+/* RESOLUTION */
+.res-btns{display:flex;gap:16px;margin-top:20px}
+.res-btn{flex:1;padding:18px;border-radius:10px;border:2px solid var(--border);cursor:pointer;font-size:15px;font-weight:600;background:#fff;transition:all .2s;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:8px}
+.res-btn:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.res-btn.yes:hover{border-color:var(--green);background:#f1faf1;color:var(--green)}
+.res-btn.no:hover{border-color:var(--red);background:#fdf3f3;color:var(--red)}
+.res-btn .bi{font-size:32px}
+/* CASE FORM */
+.case-note{background:#fff4ce;border-left:4px solid #ffb900;padding:12px 16px;border-radius:0 6px 6px 0;font-size:13px;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.ff{display:flex;flex-direction:column;gap:6px}
+.ff.full{grid-column:1/-1}
+.ff label{font-size:13px;font-weight:600}
+.req{color:var(--red)}
+.pre{font-size:10px;background:#e6f4ea;color:#1a7f37;border-radius:4px;padding:1px 6px;font-weight:600;margin-left:6px}
+.ff input,.ff textarea,.ff select{padding:10px 14px;border:1.5px solid #c8c6c4;border-radius:6px;font-size:14px;font-family:inherit;outline:none;background:#fff;transition:border-color .2s,box-shadow .2s}
+.ff input:focus,.ff textarea:focus,.ff select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light)}
+.ff input[readonly],.ff textarea[readonly]{background:var(--gray);color:var(--gray-d);cursor:default}
+.ff textarea{min-height:90px;resize:vertical}
+.sev-opts{display:flex;gap:10px}
+.sev{flex:1;padding:8px;border:1.5px solid var(--border);border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;background:#fff;transition:all .2s;font-family:inherit;text-align:center}
+.sev:hover,.sev.on{border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
+.sev.crit.on{border-color:var(--red);background:#fdf3f3;color:var(--red)}
+.sev.high.on{border-color:#ff8c00;background:#fff4e0;color:#ff8c00}
+/* BUTTONS */
+.btn{padding:10px 22px;border-radius:6px;border:none;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-p{background:var(--blue);color:#fff}
+.btn-p:hover{background:var(--blue-dark);box-shadow:var(--shadow)}
+.btn-s{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-s:hover{background:var(--blue-light)}
+.btn-row{display:flex;gap:12px;align-items:center;margin-top:24px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--gray-d);font-size:13px;cursor:pointer;margin-bottom:20px;background:none;border:none;font-family:inherit;padding:0}
+.back:hover{color:var(--blue)}
+/* CONFIRM */
+.ci{text-align:center;font-size:64px;margin-bottom:16px}
+.conf{text-align:center}
+.case-id{font-size:28px;font-weight:700;color:var(--blue);margin:12px 0;font-family:monospace}
+.sla{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.sla-c{background:var(--blue-light);color:var(--blue);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:600}
+.stars{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.star{font-size:28px;cursor:pointer;opacity:.35;transition:opacity .15s,transform .15s}
+.star:hover,.star.on{opacity:1;transform:scale(1.2)}
+/* SCREENS */
+.scr{display:none}
+.scr.active{display:block}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#323130;color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+hr.div{border:none;border-top:1px solid var(--border);margin:20px 0}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}.fg{grid-template-columns:1fr}.res-btns{flex-direction:column}.sla{flex-direction:column;align-items:center}nav{padding:0 16px}.wrap{padding:20px 16px 60px}.card{padding:20px 18px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <svg width="20" height="20" viewBox="0 0 21 21" fill="white"><rect x="1" y="1" width="9" height="9"/><rect x="11" y="1" width="9" height="9"/><rect x="1" y="11" width="9" height="9"/><rect x="11" y="11" width="9" height="9"/></svg>
+    Microsoft Support
+  </div>
+  <div class="nav-right"><span id="myCasesNav">My Cases</span><div class="avatar">AC</div></div>
+</nav>
+
+<div class="wrap">
+  <!-- PROGRESS -->
+  <div class="prog-bar">
+    <div class="prog-step active" id="p0"><div class="dot">1</div><div class="step-lbl">Home</div></div>
+    <div class="prog-step" id="p1"><div class="dot">2</div><div class="step-lbl">Identify</div></div>
+    <div class="prog-step" id="p2"><div class="dot">3</div><div class="step-lbl">Troubleshoot</div></div>
+    <div class="prog-step" id="p3"><div class="dot">4</div><div class="step-lbl">Resolve</div></div>
+    <div class="prog-step" id="p4"><div class="dot">5</div><div class="step-lbl">Done</div></div>
+  </div>
+
+  <!-- SCREEN: HOME -->
+  <div class="scr active" id="s-home">
+    <div class="card">
+      <h1>&#128075; How can we help you today?</h1>
+      <p class="sub">Describe your issue and our AI will guide you to a resolution &#8212; or connect you with an expert.</p>
+      <div class="srch-wrap">
+        <input type="text" id="srchIn" placeholder="e.g. Can't sign in, Outlook not syncing, Azure VM won't start…" autocomplete="off"/>
+        <button class="srch-btn" id="srchBtn">&#128269;</button>
+        <div class="sugs" id="sugs"></div>
+      </div>
+      <p style="font-size:13px;color:var(--gray-d);margin-bottom:16px;">Or browse by topic:</p>
+      <div class="tiles" id="tilesGrid"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN: TRIAGE -->
+  <div class="scr" id="s-triage">
+    <button class="back" id="backTriage">&#8592; Back to Support Home</button>
+    <div class="card">
+      <div class="ai-badge">&#10024; AI-Powered Triage</div>
+      <div class="triage-ctx" id="triCtx" style="display:none"></div>
+      <div id="q1wrap">
+        <p class="tq-label" id="q1lbl">What best describes your issue?</p>
+        <div class="tq-opts" id="q1opts"></div>
+      </div>
+      <div id="q2wrap" style="display:none">
+        <p class="tq-label">When did this start?</p>
+        <div class="tq-opts" id="q2opts"></div>
+      </div>
+      <div id="q3wrap" style="display:none">
+        <p class="tq-label">How many users are affected?</p>
+        <div class="tq-opts" id="q3opts"></div>
+      </div>
+      <div id="triSum" style="display:none;margin-top:20px">
+        <div class="ai-chat"><div class="ai-msg"><div class="ai-av">AI</div><div class="ai-bub" id="triSumTxt"></div></div></div>
+        <div class="chips" id="triChips"></div>
+        <button class="btn btn-p" id="startTroubleBtn">&#9654; Start Guided Troubleshooting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: TROUBLESHOOT -->
+  <div class="scr" id="s-troubleshoot">
+    <button class="back" id="backTrouble">&#8592; Back</button>
+    <div class="card">
+      <div class="ctx-trail" id="ctxTrail"></div>
+      <div class="ai-badge">&#10024; AI-Guided Resolution</div>
+      <h2 id="troubleTitle">Troubleshooting Steps</h2>
+      <div class="spg">
+        <div class="spg-lbl" id="spgLbl">Step 1 of 5</div>
+        <div class="spg-bar"><div class="spg-fill" id="spgFill" style="width:0%"></div></div>
+      </div>
+      <ul class="steps-list" id="stepsList"></ul>
+      <div class="btn-row" id="troubleActions" style="display:none">
+        <button class="btn btn-p" id="allDoneBtn">&#10003; I've tried all steps</button>
+        <button class="btn btn-s" id="skipCaseBtn">Skip to create a case</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: RESOLVE CHECK -->
+  <div class="scr" id="s-resolve">
+    <button class="back" id="backResolve">&#8592; Back to steps</button>
+    <div class="card">
+      <div class="ai-badge">&#10024; Resolution Check</div>
+      <h2>Did that resolve your issue?</h2>
+      <p class="sub">Let us know so we can help further if needed.</p>
+      <div class="ai-chat"><div class="ai-msg"><div class="ai-av">AI</div><div class="ai-bub" id="resolveTxt">Based on the troubleshooting steps completed, most users with this issue are back up and running. If it is still not working, I will open a support case with all your context pre-filled.</div></div></div>
+      <div class="res-btns">
+        <button class="res-btn yes" id="yesBtn"><span class="bi">&#9989;</span><span>Yes, it's resolved!</span><span style="font-size:12px;font-weight:400;color:var(--gray-d)">Close and rate experience</span></button>
+        <button class="res-btn no" id="noBtn"><span class="bi">&#10060;</span><span>No, still having issues</span><span style="font-size:12px;font-weight:400;color:var(--gray-d)">Open a pre-filled support case</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: CASE CREATION -->
+  <div class="scr" id="s-case">
+    <button class="back" id="backCase">&#8592; Back</button>
+    <div class="card">
+      <div class="ai-badge">&#128203; Case Creation</div>
+      <h2>Create a Support Case</h2>
+      <div class="case-note"><span>&#9889;</span><span>Your troubleshooting context has been <strong>automatically pre-filled</strong>. Review the details below and submit.</span></div>
+      <div class="fg">
+        <div class="ff"><label>Product / Service <span class="pre">PRE-FILLED</span></label><input type="text" id="cf-prod" readonly/></div>
+        <div class="ff"><label>Issue Category <span class="pre">PRE-FILLED</span></label><input type="text" id="cf-cat" readonly/></div>
+        <div class="ff full"><label>Issue Summary <span class="pre">PRE-FILLED</span></label><input type="text" id="cf-sum" readonly/></div>
+        <div class="ff full"><label>Troubleshooting Steps Tried <span class="pre">PRE-FILLED</span></label><textarea id="cf-steps" readonly rows="4"></textarea></div>
+        <div class="ff"><label>Started When <span class="pre">PRE-FILLED</span></label><input type="text" id="cf-when" readonly/></div>
+        <div class="ff"><label>Users Affected <span class="pre">PRE-FILLED</span></label><input type="text" id="cf-users" readonly/></div>
+        <hr class="div full" style="grid-column:1/-1"/>
+        <div class="ff full"><label>Business Impact <span class="req">*</span></label><textarea placeholder="Describe how this affects your work or organization…" rows="3"></textarea></div>
+        <div class="ff full"><label>Severity <span class="req">*</span></label>
+          <div class="sev-opts">
+            <button class="sev crit" data-sev="Critical">&#128308; Critical<br/><small>Service down</small></button>
+            <button class="sev high" data-sev="High">&#128992; High<br/><small>Major impact</small></button>
+            <button class="sev" data-sev="Medium">&#128993; Medium<br/><small>Partial impact</small></button>
+            <button class="sev" data-sev="Low">&#128994; Low<br/><small>Minor issue</small></button>
+          </div>
+        </div>
+        <div class="ff"><label>Preferred Contact <span class="req">*</span></label><select id="cf-contact"><option value="">Select...</option><option>Email</option><option>Phone callback</option><option>Live chat</option></select></div>
+        <div class="ff"><label>Your Email</label><input type="email" placeholder="you@company.com"/></div>
+        <div class="ff full"><label>Attachments <small style="font-weight:400;color:var(--gray-d)">(screenshots, logs — optional)</small></label><input type="file" multiple style="padding:6px"/></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-p" id="submitCaseBtn">&#128228; Submit Case</button>
+        <button class="btn btn-s" id="cancelCaseBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN: RESOLVED -->
+  <div class="scr" id="s-resolved">
+    <div class="card conf">
+      <div class="ci">&#127881;</div>
+      <h2>Great — glad we could help!</h2>
+      <p class="sub" style="max-width:400px;margin:0 auto 20px">Rate your support experience to help us improve.</p>
+      <div class="stars" id="starRow">
+        <span class="star" data-v="1">&#11088;</span>
+        <span class="star" data-v="2">&#11088;</span>
+        <span class="star" data-v="3">&#11088;</span>
+        <span class="star" data-v="4">&#11088;</span>
+        <span class="star" data-v="5">&#11088;</span>
+      </div>
+      <p id="ratingMsg" style="font-size:13px;color:var(--gray-d);margin-bottom:20px;min-height:20px"></p>
+      <button class="btn btn-p" id="homeFromResolvedBtn">&#127968; Back to Support Home</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: SUBMITTED -->
+  <div class="scr" id="s-submitted">
+    <div class="card conf">
+      <div class="ci">&#128203;</div>
+      <h2>Support Case Created</h2>
+      <div class="case-id" id="caseIdOut"></div>
+      <p class="sub" style="max-width:480px;margin:0 auto 16px">A Microsoft support engineer has been assigned. You will receive an email confirmation shortly.</p>
+      <div class="sla">
+        <div class="sla-c">&#9201; Initial response within 2 hours</div>
+        <div class="sla-c">&#128231; Confirmation sent to your email</div>
+        <div class="sla-c">&#128269; Track via My Cases</div>
+      </div>
+      <div style="margin:20px 0;background:var(--gray);border-radius:8px;padding:16px;font-size:13px;text-align:left">
+        <strong>What happens next:</strong>
+        <ol style="margin-top:8px;margin-left:18px;line-height:2">
+          <li>An engineer reviews your pre-filled case details</li>
+          <li>You receive an initial response within your SLA window</li>
+          <li>Collaboration via email, chat, or phone — your preference</li>
+        </ol>
+      </div>
+      <button class="btn btn-p" id="homeFromSubmittedBtn">&#127968; Back to Support Home</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA
+============================================================ */
+const TOPICS = [
+  { icon:'🔐', title:'Sign-in & Account Access', desc:'Password reset, MFA, locked accounts',
+    q1:'What is happening with your sign-in?',
+    q1opts:[{i:'🔑',t:'Cannot sign in / password not working'},{i:'📱',t:'MFA / authenticator app not working'},{i:'🔒',t:'Account locked or suspended'},{i:'🔗',t:'Single Sign-On (SSO) failure'}],
+    steps:[
+      {t:'Clear browser cache and cookies',d:'Open browser settings → Privacy → Clear browsing data. Select cached images and cookies. Try signing in again in a fresh tab.'},
+      {t:'Try Incognito / Private mode',d:'Open a new private/incognito window and navigate to login.microsoftonline.com to rule out extension or cache issues.'},
+      {t:'Reset your password via SSPR',d:'Go to aka.ms/sspr and follow the self-service password reset flow. Check your registered email or phone for the verification code.'},
+      {t:'Check your Authenticator app',d:'Open Microsoft Authenticator. If codes are not appearing, tap the account and re-sync. Make sure your phone clock is set to automatic.'},
+      {t:'Verify account status in Admin Center',d:'If you are an admin, go to admin.microsoft.com → Users → Active users and confirm the account is enabled and licensed.'},
+    ]},
+  { icon:'📧', title:'Microsoft 365 & Outlook', desc:'Email, Teams, SharePoint, OneDrive',
+    q1:'Which area of Microsoft 365 is affected?',
+    q1opts:[{i:'📧',t:'Outlook email not syncing or sending'},{i:'👥',t:'Microsoft Teams connectivity or performance'},{i:'📁',t:'OneDrive / SharePoint file sync issues'},{i:'📄',t:'Office apps crashing or not opening'}],
+    steps:[
+      {t:'Check Microsoft 365 Service Health',d:'Go to admin.microsoft.com → Health → Service health to see if there is an active incident in your region.'},
+      {t:'Run Microsoft Support and Recovery Assistant',d:'Download from aka.ms/SaRA and run the diagnostic for your product. It automatically detects and fixes common configuration issues.'},
+      {t:'Repair your Office installation',d:'Control Panel → Programs → Microsoft 365 → Change → Quick Repair. If that does not resolve it, run Online Repair.'},
+      {t:'Check account licenses',d:'Go to admin.microsoft.com → Users → select your user → Licenses and apps to ensure an active license is assigned.'},
+      {t:'Remove and re-add your email account',d:'In Outlook: File → Account Settings → remove your email profile then re-add it to re-establish the Exchange Online connection.'},
+    ]},
+  { icon:'☁️', title:'Azure & Cloud Services', desc:'VMs, storage, networking, subscriptions',
+    q1:'What Azure issue are you experiencing?',
+    q1opts:[{i:'🖥️',t:'Virtual Machine not starting or unresponsive'},{i:'🌐',t:'Networking / connectivity / DNS issue'},{i:'💾',t:'Storage or database performance degraded'},{i:'💰',t:'Unexpected charges or quota limit hit'}],
+    steps:[
+      {t:'Check Azure Service Health',d:'Go to portal.azure.com → Service Health → Service issues. Check for active outages in your region for the affected service.'},
+      {t:'Review Activity Log for errors',d:'Navigate to your resource → Activity log. Look for Failed operations in the last 24 hours with detailed error messages.'},
+      {t:'Check Resource Health',d:'Navigate to your resource → Resource health (under Support + troubleshooting) for real-time health status and recent incidents.'},
+      {t:'Restart or redeploy the resource',d:'For VMs: Stop (deallocate) the VM, wait 2 minutes, then Start. For App Services: Overview → Restart.'},
+      {t:'Review quotas and limits',d:'Go to Subscriptions → Usage + quotas. Ensure you have not hit regional or service-level limits. Request a quota increase if needed.'},
+    ]},
+  { icon:'💻', title:'Windows & Devices', desc:'Updates, drivers, Surface, Xbox',
+    q1:'What type of Windows or device issue is this?',
+    q1opts:[{i:'⚡',t:'Windows Update failing or stuck'},{i:'🐢',t:'Slow performance or freezing'},{i:'💥',t:'Blue screen (BSOD) or crash'},{i:'📡',t:'Driver or hardware not recognized'}],
+    steps:[
+      {t:'Run Windows Update Troubleshooter',d:'Settings → System → Troubleshoot → Other troubleshooters → Windows Update → Run. Follow the prompts to detect and fix issues.'},
+      {t:'Check Event Viewer for errors',d:'Press Win+X → Event Viewer → Windows Logs → System. Look for Critical or Error events around the time of the issue.'},
+      {t:'Run System File Checker (SFC)',d:'Open Command Prompt as Administrator and run: sfc /scannow. This scans for and repairs corrupted system files (takes ~10 minutes).'},
+      {t:'Update or roll back drivers',d:'Device Manager (Win+X) → right-click the affected device → Update driver, or Properties → Driver → Roll Back Driver.'},
+      {t:'Check disk health with CHKDSK',d:'Open Command Prompt as Admin and run: chkdsk C: /f /r. Schedule for next reboot if prompted. This checks for disk errors.'},
+    ]},
+  { icon:'💳', title:'Billing & Subscriptions', desc:'Charges, renewals, licenses, invoices',
+    q1:'What is your billing concern?',
+    q1opts:[{i:'💸',t:'Unexpected or incorrect charge'},{i:'📄',t:'Cannot access or download invoice'},{i:'🔄',t:'Subscription renewal or cancellation issue'},{i:'🪪',t:'License not assigned or seat count wrong'}],
+    steps:[
+      {t:'Review recent charges in billing portal',d:'admin.microsoft.com → Billing → Bills and payments. Download your last invoice and compare line items against your subscriptions.'},
+      {t:'Check subscription status',d:'Billing → Your products. Verify each subscription status, renewal date, and seat count.'},
+      {t:'Review license assignments',d:'Billing → Licenses. Check that licenses are assigned to the correct users and no unintended assignments exist.'},
+      {t:'Check for trial-to-paid conversions',d:'Review Billing → Your products for any trial subscriptions that auto-converted to paid. Cancel immediately if unintended.'},
+      {t:'Dispute a charge via billing support',d:'admin.microsoft.com → Support → New service request → Billing. Include the invoice number and specific charge amount.'},
+    ]},
+  { icon:'🛡️', title:'Security & Compliance', desc:'Defender, Purview, identity threats',
+    q1:'What security concern do you need help with?',
+    q1opts:[{i:'⚠️',t:'Suspicious sign-in or account compromise suspected'},{i:'🛡️',t:'Microsoft Defender alert or false positive'},{i:'🔍',t:'Compliance policy or audit issue'},{i:'🔑',t:'Conditional Access policy blocking users'}],
+    steps:[
+      {t:'Review Sign-in logs for suspicious activity',d:'Azure AD (Entra ID) → Sign-in logs. Filter by date. Look for unfamiliar locations, failed attempts, or risky sign-ins.'},
+      {t:'Enable and review Identity Protection alerts',d:'Azure AD → Security → Identity Protection → Risky users. Confirm or dismiss risky detections and reset passwords.'},
+      {t:'Revoke active sessions and reset credentials',d:'Azure AD → Users → select user → Revoke sessions. Then initiate a password reset and enforce MFA.'},
+      {t:'Review Conditional Access policies',d:'Azure AD → Security → Conditional Access. Use the What If tool to simulate sign-in scenarios and identify blocking policies.'},
+      {t:'Check Defender alerts',d:'security.microsoft.com → Incidents & alerts. Review open alerts, check affected devices, and follow recommended remediation actions.'},
+    ]},
+];
+
+const SEARCH_HINTS = [
+  {l:'Cannot sign in to my account', ti:0},
+  {l:'MFA or authenticator not working', ti:0},
+  {l:'Account locked or suspended', ti:0},
+  {l:'Outlook not syncing emails', ti:1},
+  {l:'Teams calls dropping or slow', ti:1},
+  {l:'OneDrive not syncing files', ti:1},
+  {l:'Office app keeps crashing', ti:1},
+  {l:'Azure VM not starting', ti:2},
+  {l:'Azure networking or DNS issue', ti:2},
+  {l:'Unexpected Azure charges', ti:2},
+  {l:'Windows Update stuck or failing', ti:3},
+  {l:'Blue screen of death BSOD', ti:3},
+  {l:'Device driver not recognized', ti:3},
+  {l:'Subscription renewal issue', ti:4},
+  {l:'Incorrect charge on my invoice', ti:4},
+  {l:'License not assigned correctly', ti:4},
+  {l:'Suspicious sign-in detected', ti:5},
+  {l:'Conditional Access blocking users', ti:5},
+];
+
+const Q2_OPTS = [
+  {i:'🕐',t:'Just now / today'},
+  {i:'📅',t:'A few days ago'},
+  {i:'🔄',t:'After a recent update or change'},
+  {i:'🔁',t:'Ongoing / recurring issue'},
+];
+const Q3_OPTS = [
+  {i:'👤',t:'Just me'},
+  {i:'👥',t:'A few people on my team'},
+  {i:'🏢',t:'My entire organization'},
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+const S = { topicIdx:-1, issueType:'', timing:'', users:'', stepsDone:0, stepsTotal:0, stepLabels:[] };
+
+/* ============================================================
+   SCREEN ROUTER
+============================================================ */
+const PROG = ['home','triage','troubleshoot','resolve',null];
+function showScreen(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  updateProg(id);
+}
+
+function updateProg(id){
+  const map={home:0,triage:1,troubleshoot:2,resolve:3,resolved:4,case:3,submitted:4};
+  const cur=map[id]??0;
+  [0,1,2,3,4].forEach(i=>{
+    const el=document.getElementById('p'+i);
+    el.classList.remove('active','done');
+    if(i<cur){el.classList.add('done');el.querySelector('.dot').textContent='✓';}
+    else if(i===cur){el.classList.add('active');if(i>0)el.querySelector('.dot').textContent=String(i+1);}
+    else el.querySelector('.dot').textContent=String(i+1);
+  });
+}
+
+/* ============================================================
+   HOME — TILES
+============================================================ */
+function buildTiles(){
+  const grid=document.getElementById('tilesGrid');
+  grid.innerHTML=TOPICS.map((t,i)=>
+    `<button class="tile" data-ti="${i}">
+      <span class="tile-icon">${t.icon}</span>
+      <span class="tile-title">${t.title}</span>
+      <span class="tile-desc">${t.desc}</span>
+    </button>`
+  ).join('');
+  grid.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',function(){
+    startTopic(parseInt(this.dataset.ti));
+  }));
+}
+
+/* ============================================================
+   SEARCH
+============================================================ */
+function buildSearch(){
+  const inp=document.getElementById('srchIn');
+  const box=document.getElementById('sugs');
+  inp.addEventListener('input',()=>{
+    const q=inp.value.trim().toLowerCase();
+    if(q.length<2){box.classList.remove('show');return;}
+    const hits=SEARCH_HINTS.filter(h=>h.l.toLowerCase().includes(q)).slice(0,6);
+    if(!hits.length){box.classList.remove('show');return;}
+    box.innerHTML=hits.map((h,idx)=>`<div class="sug-item" data-si="${idx}" data-ti="${h.ti}" data-lbl="${h.l}">${TOPICS[h.ti].icon} ${h.l}</div>`).join('');
+    box.querySelectorAll('.sug-item').forEach(el=>el.addEventListener('click',function(){
+      inp.value=this.dataset.lbl;
+      box.classList.remove('show');
+      startTopic(parseInt(this.dataset.ti), this.dataset.lbl);
+    }));
+    box.classList.add('show');
+  });
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+  document.getElementById('srchBtn').addEventListener('click',doSearch);
+  document.addEventListener('click',e=>{if(!box.contains(e.target)&&e.target!==inp)box.classList.remove('show');});
+}
+
+function doSearch(){
+  const q=document.getElementById('srchIn').value.trim().toLowerCase();
+  if(!q){toast('Please describe your issue first');return;}
+  const hit=SEARCH_HINTS.find(h=>h.l.toLowerCase().includes(q));
+  startTopic(hit?hit.ti:0, document.getElementById('srchIn').value.trim());
+  document.getElementById('sugs').classList.remove('show');
+}
+
+/* ============================================================
+   TRIAGE
+============================================================ */
+function startTopic(idx, label){
+  S.topicIdx=idx;
+  const t=TOPICS[idx];
+  const ctx=document.getElementById('triCtx');
+  if(label){ctx.innerHTML='&#128269; You searched for: <strong>"'+label+'"</strong> &#8212; mapped to <strong>'+t.title+'</strong>';ctx.style.display='';}
+  else ctx.style.display='none';
+  document.getElementById('q1lbl').textContent=t.q1;
+  const q1=document.getElementById('q1opts');
+  q1.innerHTML=t.q1opts.map((o,i)=>`<button class="tq-opt" data-qi="${i}"><span class="oi">${o.i}</span>${o.t}</button>`).join('');
+  q1.querySelectorAll('.tq-opt').forEach(b=>b.addEventListener('click',function(){
+    S.issueType=TOPICS[S.topicIdx].q1opts[parseInt(this.dataset.qi)].t;
+    document.getElementById('q1wrap').style.display='none';
+    buildQ2();
+    document.getElementById('q2wrap').style.display='';
+  }));
+  document.getElementById('q1wrap').style.display='';
+  document.getElementById('q2wrap').style.display='none';
+  document.getElementById('q3wrap').style.display='none';
+  document.getElementById('triSum').style.display='none';
+  showScreen('triage');
+}
+
+function buildQ2(){
+  const c=document.getElementById('q2opts');
+  c.innerHTML=Q2_OPTS.map((o,i)=>`<button class="tq-opt" data-qi="${i}"><span class="oi">${o.i}</span>${o.t}</button>`).join('');
+  c.querySelectorAll('.tq-opt').forEach(b=>b.addEventListener('click',function(){
+    S.timing=Q2_OPTS[parseInt(this.dataset.qi)].t;
+    document.getElementById('q2wrap').style.display='none';
+    buildQ3();
+    document.getElementById('q3wrap').style.display='';
+  }));
+}
+
+function buildQ3(){
+  const c=document.getElementById('q3opts');
+  c.innerHTML=Q3_OPTS.map((o,i)=>`<button class="tq-opt" data-qi="${i}"><span class="oi">${o.i}</span>${o.t}</button>`).join('');
+  c.querySelectorAll('.tq-opt').forEach(b=>b.addEventListener('click',function(){
+    S.users=Q3_OPTS[parseInt(this.dataset.qi)].t;
+    document.getElementById('q3wrap').style.display='none';
+    showTriageSummary();
+  }));
+}
+
+function showTriageSummary(){
+  const t=TOPICS[S.topicIdx];
+  document.getElementById('triSumTxt').textContent=
+    'Got it! Based on your answers, this looks like a "'+S.issueType+'" issue with '+t.title+'. '+
+    'It started "'+S.timing+'" and affects "'+S.users+'". '+
+    'I have prepared a personalized troubleshooting guide to help you resolve this step by step.';
+  document.getElementById('triChips').innerHTML=
+    ['<span class="chip">'+t.icon+' '+t.title+'</span>',
+     '<span class="chip">&#128269; '+S.issueType.substring(0,38)+'</span>',
+     '<span class="chip">&#9201; '+S.timing+'</span>',
+     '<span class="chip">&#128101; '+S.users+'</span>'].join('');
+  document.getElementById('triSum').style.display='';
+}
+
+/* ============================================================
+   TROUBLESHOOT
+============================================================ */
+function buildTroubleshoot(){
+  const t=TOPICS[S.topicIdx];
+  S.stepsTotal=t.steps.length;
+  S.stepsDone=0;
+  S.stepLabels=t.steps.map(s=>s.t);
+  document.getElementById('ctxTrail').innerHTML=
+    '<span>'+t.icon+' '+t.title+'</span><span style="color:#c8c6c4">&#10095;</span><span>&#128269; '+S.issueType.substring(0,35)+'</span>';
+  document.getElementById('troubleTitle').textContent='Resolving: '+S.issueType;
+  document.getElementById('troubleActions').style.display='none';
+  const list=document.getElementById('stepsList');
+  list.innerHTML=t.steps.map((s,i)=>
+    `<li class="step-item ${i===0?'cur-step':''}" id="si-${i}">
+      <div class="s-check" id="sc-${i}" data-si="${i}">&#160;</div>
+      <div class="s-body">
+        <div class="s-title">Step ${i+1}: ${s.t}</div>
+        <div class="s-detail">${s.d}</div>
+        <div class="s-fb">Was this helpful?
+          <button class="fb-btn" data-fi="${i}" data-fv="yes">&#128077; Yes</button>
+          <button class="fb-btn" data-fi="${i}" data-fv="no">&#128078; No</button>
+        </div>
+      </div>
+    </li>`
+  ).join('');
+  list.querySelectorAll('.s-check').forEach(el=>el.addEventListener('click',function(){toggleStep(parseInt(this.dataset.si));}));
+  list.querySelectorAll('.fb-btn').forEach(el=>el.addEventListener('click',function(){
+    this.classList.add('on');
+    this.disabled=true;
+    const sib=this.nextElementSibling||this.previousElementSibling;
+    if(sib){sib.disabled=true;}
+    if(this.dataset.fv==='no') setTimeout(()=>toast('&#128161; Noted — we will prioritize more details on this step'),300);
+  }));
+  updateStepProg();
+  showScreen('troubleshoot');
+}
+
+function toggleStep(i){
+  const item=document.getElementById('si-'+i);
+  const check=document.getElementById('sc-'+i);
+  if(item.classList.contains('done-step')){
+    item.classList.remove('done-step');
+    check.innerHTML='&#160;';
+    S.stepsDone=Math.max(0,S.stepsDone-1);
+  } else {
+    item.classList.add('done-step');
+    item.classList.remove('cur-step');
+    check.innerHTML='&#10003;';
+    S.stepsDone++;
+    const next=document.getElementById('si-'+(i+1));
+    if(next) next.classList.add('cur-step');
+  }
+  updateStepProg();
+  if(S.stepsDone===S.stepsTotal){
+    document.getElementById('troubleActions').style.display='flex';
+    toast('&#10003; All steps complete! Click below to check resolution.');
+  } else {
+    document.getElementById('troubleActions').style.display='none';
+  }
+}
+
+function updateStepProg(){
+  const pct=S.stepsTotal?(S.stepsDone/S.stepsTotal)*100:0;
+  document.getElementById('spgFill').style.width=pct+'%';
+  document.getElementById('spgLbl').textContent=
+    'Step '+(Math.min(S.stepsDone+1,S.stepsTotal))+' of '+S.stepsTotal+' — check each step when complete';
+}
+
+/* ============================================================
+   RESOLUTION CHECK
+============================================================ */
+function showResolveCheck(){
+  document.getElementById('resolveTxt').textContent=
+    'I see you completed all '+S.stepsTotal+' troubleshooting steps for "'+S.issueType+'". '+
+    'Most users resolve this successfully after these steps. '+
+    'If it is still not working, I will create a support case with all your context pre-filled.';
+  showScreen('resolve');
+}
+
+/* ============================================================
+   CASE CREATION
+============================================================ */
+function openCase(){
+  document.getElementById('cf-prod').value=TOPICS[S.topicIdx]?TOPICS[S.topicIdx].title:'Microsoft Product';
+  document.getElementById('cf-cat').value=S.issueType||'General issue';
+  document.getElementById('cf-sum').value=S.issueType||'Issue reported via self-service';
+  document.getElementById('cf-steps').value=S.stepLabels.length?S.stepLabels.map((l,i)=>(i+1)+'. '+l).join('\n'):'No steps attempted';
+  document.getElementById('cf-when').value=S.timing||'Not specified';
+  document.getElementById('cf-users').value=S.users||'Not specified';
+  showScreen('case');
+}
+
+/* ============================================================
+   INIT — WIRE ALL BUTTONS
+============================================================ */
+function init(){
+  buildTiles();
+  buildSearch();
+
+  // Nav
+  document.getElementById('myCasesNav').addEventListener('click',()=>toast('&#128203; No open cases at this time.'));
+
+  // Back buttons
+  document.getElementById('backTriage').addEventListener('click',goHome);
+  document.getElementById('backTrouble').addEventListener('click',()=>showScreen('triage'));
+  document.getElementById('backResolve').addEventListener('click',()=>showScreen('troubleshoot'));
+  document.getElementById('backCase').addEventListener('click',()=>showScreen('resolve'));
+
+  // Start troubleshooting
+  document.getElementById('startTroubleBtn').addEventListener('click',buildTroubleshoot);
+
+  // All done / skip
+  document.getElementById('allDoneBtn').addEventListener('click',showResolveCheck);
+  document.getElementById('skipCaseBtn').addEventListener('click',openCase);
+
+  // Resolution yes/no
+  document.getElementById('yesBtn').addEventListener('click',()=>showScreen('resolved'));
+  document.getElementById('noBtn').addEventListener('click',openCase);
+
+  // Case severity buttons
+  document.querySelectorAll('.sev').forEach(b=>b.addEventListener('click',function(){
+    document.querySelectorAll('.sev').forEach(x=>x.classList.remove('on'));
+    this.classList.add('on');
+  }));
+
+  // Submit case
+  document.getElementById('submitCaseBtn').addEventListener('click',()=>{
+    if(!document.querySelector('.sev.on')){toast('&#9888; Please select a severity level');return;}
+    const id='CAS-'+Date.now().toString().slice(-8).toUpperCase();
+    document.getElementById('caseIdOut').textContent=id;
+    showScreen('submitted');
+  });
+  document.getElementById('cancelCaseBtn').addEventListener('click',()=>showScreen('resolve'));
+
+  // Home from confirm screens
+  document.getElementById('homeFromResolvedBtn').addEventListener('click',goHome);
+  document.getElementById('homeFromSubmittedBtn').addEventListener('click',goHome);
+
+  // Stars
+  document.querySelectorAll('.star').forEach(s=>s.addEventListener('click',function(){
+    const v=parseInt(this.dataset.v);
+    document.querySelectorAll('.star').forEach((x,i)=>x.classList.toggle('on',i<v));
+    const msgs=['','Sorry to hear that — we will keep improving!','Thanks for the feedback.','Glad we could help!','Great to hear! Thank you.','&#127775; Excellent! Thanks for the 5 stars!'];
+    document.getElementById('ratingMsg').innerHTML=msgs[v];
+  }));
+}
+
+function goHome(){
+  Object.assign(S,{topicIdx:-1,issueType:'',timing:'',users:'',stepsDone:0,stepsTotal:0,stepLabels:[]});
+  document.getElementById('srchIn').value='';
+  showScreen('home');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
