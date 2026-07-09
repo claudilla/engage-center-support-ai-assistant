@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engage Center Support AI — Experiment Roadmap</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme = param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      min-height: 100vh;
+      padding: 36px 32px 56px;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      margin-bottom: 28px;
+    }
+    .page-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: var(--cp-accent-soft);
+      border: 1px solid var(--cp-accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cp-accent);
+      margin-bottom: 10px;
+    }
+    .header-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--cp-accent);
+    }
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--cp-text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .page-header .subtitle {
+      margin-top: 6px;
+      font-size: 0.9375rem;
+      color: var(--cp-text-muted);
+      max-width: 640px;
+      line-height: 1.5;
+    }
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .header-meta-item {
+      font-size: 0.78rem;
+      color: var(--cp-text-muted);
+    }
+    .header-meta-item strong {
+      color: var(--cp-text);
+      font-weight: 600;
+    }
+    .header-divider {
+      height: 1px;
+      background: var(--cp-border);
+      margin: 20px 0 24px;
+    }
+
+    /* ── Owner legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 10px;
+      align-items: center;
+    }
+    .legend-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cp-text-muted);
+      margin-right: 4px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      color: var(--cp-text-muted);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .legend-diamond {
+      width: 10px;
+      height: 10px;
+      transform: rotate(45deg);
+      border-radius: 2px;
+      background: var(--cp-warning);
+      flex-shrink: 0;
+    }
+    .legend-today {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--cp-accent);
+      flex-shrink: 0;
+    }
+
+    /* ── Gantt card ── */
+    .gantt-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+      overflow: hidden;
+    }
+
+    /* ── Gantt layout ── */
+    .gantt-wrap {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+    }
+
+    /* Left label column */
+    .gantt-labels {
+      border-right: 1px solid var(--cp-border);
+    }
+    .gantt-label-header {
+      height: 56px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cp-text-muted);
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-surface-soft);
+    }
+    .gantt-label-row {
+      display: flex;
+      align-items: flex-start;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--cp-border);
+      min-height: 100px;
+      height: auto;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .gantt-label-row:last-child { border-bottom: none; }
+    .gantt-label-row:hover { background: var(--cp-accent-soft); }
+    .label-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--cp-accent-fg);
+      flex-shrink: 0;
+      margin-right: 10px;
+      margin-top: 2px;
+    }
+    .label-text {}
+    .label-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--cp-text);
+      line-height: 1.3;
+    }
+    .label-desc {
+      font-size: 0.72rem;
+      color: var(--cp-text-muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    /* Right chart column */
+    .gantt-chart {
+      position: relative;
+      overflow-x: auto;
+    }
+    .gantt-inner {
+      min-width: 600px;
+      position: relative;
+    }
+
+    /* Month header */
+    .month-header {
+      height: 56px;
+      display: flex;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--cp-border);
+      background: var(--cp-surface-soft);
+      position: relative;
+    }
+    .month-cell {
+      position: absolute;
+      bottom: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cp-text-muted);
+      border-left: 1px solid var(--cp-border);
+      pointer-events: none;
+    }
+
+    /* Day grid */
+    .gantt-rows {
+      position: relative;
+    }
+    .gantt-row {
+      position: relative;
+      min-height: 100px;
+      border-bottom: 1px solid var(--cp-border);
+      display: flex;
+      align-items: center;
+    }
+    .gantt-row:last-child { border-bottom: none; }
+
+    /* Vertical grid lines */
+    .grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--cp-border);
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    /* Today line */
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--cp-accent);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .today-label {
+      position: absolute;
+      top: 4px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--cp-accent);
+      white-space: nowrap;
+      transform: translateX(-50%);
+    }
+
+    /* Bar */
+    .gantt-bar {
+      position: absolute;
+      height: 36px;
+      border-radius: 0.625rem;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.1s;
+      z-index: 5;
+      top: 18px;
+    }
+    .gantt-bar:hover {
+      filter: brightness(1.08);
+      transform: scaleY(1.06);
+    }
+    .gantt-bar-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* Date labels below bar */
+    .bar-date {
+      position: absolute;
+      top: 58px;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--cp-text-soft);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .bar-date-start { text-align: left; }
+    .bar-date-end   { text-align: right; transform: translateX(-100%); }
+
+    /* Release diamond */
+    .release-diamond {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg) translateX(-50%);
+      border-radius: 2px;
+      background: var(--cp-warning);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      z-index: 8;
+      cursor: pointer;
+      top: 11px;
+    }
+    .release-label {
+      position: absolute;
+      top: 2px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--cp-warning);
+      white-space: nowrap;
+      z-index: 8;
+      transform: translateX(-50%);
+      pointer-events: none;
+      background: var(--cp-surface);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--cp-border);
+    }
+
+    /* ── Tooltip ── */
+    .tooltip {
+      position: fixed;
+      background: var(--cp-panel-strong);
+      border: 1px solid var(--cp-border);
+      border-radius: 10px;
+      box-shadow: var(--cp-shadow);
+      padding: 14px 16px;
+      max-width: 320px;
+      z-index: 1000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .tooltip.visible { opacity: 1; }
+    .tooltip-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--cp-text);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+    .tooltip-desc {
+      font-size: 0.8rem;
+      color: var(--cp-text-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .tooltip-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 3px 10px;
+      font-size: 0.775rem;
+    }
+    .tooltip-key { color: var(--cp-text-muted); }
+    .tooltip-val { color: var(--cp-text); font-weight: 500; }
+    .tooltip-ado {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--cp-link);
+    }
+
+    /* ── Summary cards ── */
+    .summary-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cp-text-muted);
+      margin: 32px 0 12px;
+    }
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .summary-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 0 2px rgba(0,0,0,0.08);
+    }
+    .summary-card.accent-card {
+      border-color: var(--cp-accent);
+      background: var(--cp-accent-soft);
+    }
+    .summary-card .sc-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      color: var(--cp-text-muted);
+      margin-bottom: 6px;
+    }
+    .summary-card .sc-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cp-text);
+      line-height: 1;
+    }
+    .summary-card .sc-sub {
+      font-size: 0.75rem;
+      color: var(--cp-text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .accent-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      margin-top: 6px;
+    }
+    .footer-note {
+      margin-top: 32px;
+      padding: 12px 16px;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 10px;
+      font-size: 0.78rem;
+      color: var(--cp-text-muted);
+      line-height: 1.5;
+    }
+    .footer-note strong { color: var(--cp-text); }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <div class="page-header-top">
+      <div>
+        <div class="header-badge"><span class="header-dot"></span>Leadership Review — Confidential</div>
+        <h1>Engage Center Support AI<br>Experiment Roadmap</h1>
+        <div class="subtitle">Self-help and AI-guided support experiments designed to improve Self-Help Success (SHS) and reduce support deflection across the Engage Center experience.</div>
+      </div>
+      <div class="header-meta">
+        <div class="header-meta-item"><strong>Program</strong> · Engage Center AI</div>
+        <div class="header-meta-item"><strong>Timeline</strong> · Jun – Aug 2026</div>
+        <div class="header-meta-item"><strong>Experiments</strong> · 4 planned</div>
+        <div class="header-meta-item"><strong>As of</strong> · Jul 2026</div>
+      </div>
+    </div>
+    <div class="header-divider"></div>
+  </div>
+
+  <div class="legend" id="legend">
+    <span class="legend-title">Legend</span>
+    <div class="legend-item"><div class="legend-today"></div> Today</div>
+    <div class="legend-item"><div class="legend-diamond"></div> Release Date</div>
+  </div>
+
+  <div class="gantt-card">
+    <div class="gantt-wrap">
+      <div class="gantt-labels" id="ganttLabels">
+        <div class="gantt-label-header">Experiment</div>
+      </div>
+      <div class="gantt-chart">
+        <div class="gantt-inner" id="ganttInner">
+          <div class="month-header" id="monthHeader"></div>
+          <div class="gantt-rows" id="ganttRows"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-section-label">At a Glance</div>
+  <div class="summary-row" id="summaryRow"></div>
+
+  <div class="footer-note">
+    <strong>Note:</strong> 🚀 Release dates mark the planned experiment launch (when traffic begins). Experiment end dates reflect the projected measurement window close.
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const MILESTONES = [
+      {
+        id: 1,
+        title: "Experiment 1: Default CMSP Self-Help Experience",
+        shortTitle: "Default CMSP Self-Help",
+        description: "Evaluate whether directing customers to the CMSP-guided self-help experience by default increases Self-Help Success (SHS) and incremental deflection compared to the current opt-in experience.",
+        start: "2026-06-20",
+        end:   "2026-07-10",
+        release: "2026-06-20",
+        adoId: "38032549",
+        owner: "Puneet Lulla",
+      },
+      {
+        id: 2,
+        title: "Experiment 2: Self-Help Navigation with Guided Support Experience",
+        shortTitle: "Guided Support Experience",
+        description: "Reduce self-help complexity by replacing the current 5-dropdown journey with a streamlined 3-dropdown experience, making it easier for customers to find support and troubleshoot issues without AI assistance.",
+        start: "2026-08-03",
+        end:   "2026-08-15",
+        release: "2026-08-03",
+        adoId: "238397908",
+        owner: "Joshua Gendein",
+      },
+      {
+        id: 3,
+        title: "Experiment 3: Improve Self-Help Success with AI-Powered Knowledge",
+        shortTitle: "AI-Powered Knowledge",
+        description: "Combine the simplified 3-dropdown experience with AI-powered knowledge recommendations that surface the most relevant troubleshooting content. Test whether AI-guided recommendations improve Self-Help Success (SHS) compared to today's experience.",
+        start: "2026-08-15",
+        end:   "2026-08-31",
+        release: "2026-08-15",
+        adoId: "38104638",
+        owner: "Claudia Cruz",
+      },
+      {
+        id: 4,
+        title: "Experiment 4: Enable Conversational Troubleshooting with AI Guidance",
+        shortTitle: "Conversational AI Troubleshooting",
+        description: "Replace manual navigation and dropdown-driven issue selection with a conversational support experience. Test whether AI-guided troubleshooting can help customers resolve issues more effectively while reducing the need for traditional navigation paths.",
+        start: "2026-08-15",
+        end:   "2026-08-31",
+        release: "2026-08-15",
+        adoId: "38053313",
+        owner: "Claudia Cruz",
+      },
+    ];
+
+    // Assign colors per owner (using CSS vars + alpha shades via inline)
+    const OWNER_COLORS = {};
+    const PALETTE = [
+      { bg: "#b11f4b", text: "#ffffff" },   // accent (Puneet)
+      { bg: "#0078d4", text: "#ffffff" },   // blue  (Joshua)
+      { bg: "#16a34a", text: "#ffffff" },   // green (Claudia — both exps share same owner)
+    ];
+    const owners = [...new Set(MILESTONES.map(m => m.owner))];
+    owners.forEach((o, i) => { OWNER_COLORS[o] = PALETTE[i % PALETTE.length]; });
+
+    // Date helpers
+    const parseDate = s => new Date(s + "T00:00:00");
+    const diffDays  = (a, b) => Math.round((b - a) / 86400000);
+    const fmt       = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+    // Chart bounds: June 1 → Sep 7 (a couple weeks padding)
+    const CHART_START = parseDate("2026-06-01");
+    const CHART_END   = parseDate("2026-09-07");
+    const TOTAL_DAYS  = diffDays(CHART_START, CHART_END);
+    const TODAY       = new Date();
+
+    function pct(date) {
+      return (diffDays(CHART_START, date) / TOTAL_DAYS) * 100;
+    }
+
+    // Build month grid
+    function buildMonthHeader() {
+      const header = document.getElementById("monthHeader");
+      const months = [];
+      let cur = new Date(CHART_START.getFullYear(), CHART_START.getMonth(), 1);
+      while (cur <= CHART_END) {
+        months.push(new Date(cur));
+        cur.setMonth(cur.getMonth() + 1);
+      }
+      months.forEach(m => {
+        const left = pct(m < CHART_START ? CHART_START : m);
+        const cell = document.createElement("div");
+        cell.className = "month-cell";
+        cell.style.left = left + "%";
+        cell.textContent = m.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+        header.appendChild(cell);
+      });
+    }
+
+    // Build labels, return computed heights for row sync
+    function buildLabels() {
+      const container = document.getElementById("ganttLabels");
+      MILESTONES.forEach((m, idx) => {
+        const row = document.createElement("div");
+        row.className = "gantt-label-row";
+        row.dataset.idx = idx;
+
+        const badge = document.createElement("div");
+        badge.className = "label-badge";
+        badge.style.background = OWNER_COLORS[m.owner].bg;
+        badge.style.color       = OWNER_COLORS[m.owner].text;
+        badge.textContent = m.id;
+
+        const text = document.createElement("div");
+        text.className = "label-text";
+        text.innerHTML = `<div class="label-title">${m.shortTitle}</div><div class="label-desc">${m.description}</div>`;
+
+        row.appendChild(badge);
+        row.appendChild(text);
+        row.addEventListener("mouseenter", e => showTooltip(e, m));
+        row.addEventListener("mousemove",  e => moveTooltip(e));
+        row.addEventListener("mouseleave", hideTooltip);
+        container.appendChild(row);
+      });
+    }
+
+    // Sync label row heights to gantt row heights after both are rendered
+    function syncRowHeights() {
+      const labelRows = document.querySelectorAll(".gantt-label-row");
+      const ganttRows = document.querySelectorAll(".gantt-row");
+      labelRows.forEach((lr, i) => {
+        const h = lr.getBoundingClientRect().height;
+        if (ganttRows[i]) ganttRows[i].style.minHeight = h + "px";
+      });
+    }
+
+    // Build chart rows + bars
+    function buildChart() {
+      const rowsEl = document.getElementById("ganttRows");
+
+      // Grid lines at month boundaries
+      const months = [];
+      let cur = new Date(CHART_START.getFullYear(), CHART_START.getMonth(), 1);
+      while (cur <= CHART_END) {
+        if (cur > CHART_START) months.push(new Date(cur));
+        cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+      }
+
+      MILESTONES.forEach((m, idx) => {
+        const row = document.createElement("div");
+        row.className = "gantt-row";
+
+        // Grid lines
+        months.forEach(mo => {
+          const gl = document.createElement("div");
+          gl.className = "grid-line";
+          gl.style.left = pct(mo) + "%";
+          row.appendChild(gl);
+        });
+
+        // Today line (only in first row to avoid stacking, but span all via position:absolute in parent)
+        if (idx === 0 && TODAY >= CHART_START && TODAY <= CHART_END) {
+          // We'll add today line to the gantt-rows wrapper instead
+        }
+
+        const startDate  = parseDate(m.start);
+        const endDate    = parseDate(m.end);
+        const releaseDate = parseDate(m.release);
+
+        const left  = pct(startDate);
+        const right = pct(endDate);
+        const width = right - left;
+
+        // Bar
+        const bar = document.createElement("div");
+        bar.className = "gantt-bar";
+        bar.style.left    = left + "%";
+        bar.style.width   = Math.max(width, 0.5) + "%";
+        bar.style.background = OWNER_COLORS[m.owner].bg;
+        bar.style.color      = OWNER_COLORS[m.owner].text;
+
+        const barLabel = document.createElement("span");
+        barLabel.className = "gantt-bar-label";
+        barLabel.textContent = m.shortTitle;
+        bar.appendChild(barLabel);
+
+        bar.addEventListener("mouseenter", e => showTooltip(e, m));
+        bar.addEventListener("mousemove",  e => moveTooltip(e));
+        bar.addEventListener("mouseleave", hideTooltip);
+
+        row.appendChild(bar);
+
+        // Start date label
+        const fmtShort = d => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+        const dateStart = document.createElement("div");
+        dateStart.className = "bar-date bar-date-start";
+        dateStart.style.left = left + "%";
+        dateStart.textContent = fmtShort(startDate);
+        row.appendChild(dateStart);
+
+        // End date label (only if different from start)
+        if (m.start !== m.end) {
+          const dateEnd = document.createElement("div");
+          dateEnd.className = "bar-date bar-date-end";
+          dateEnd.style.left = right + "%";
+          dateEnd.textContent = fmtShort(endDate);
+          row.appendChild(dateEnd);
+        }
+
+        // Release date diamond marker
+        const relLeft = pct(releaseDate);
+        const diamond = document.createElement("div");
+        diamond.className = "release-diamond";
+        diamond.style.left = relLeft + "%";
+        diamond.title = "Release: " + fmt(releaseDate);
+        row.appendChild(diamond);
+
+        // Release date label above diamond
+        const relLabel = document.createElement("div");
+        relLabel.className = "release-label";
+        relLabel.style.left = relLeft + "%";
+        relLabel.textContent = "🚀 " + fmtShort(releaseDate);
+        row.appendChild(relLabel);
+
+        rowsEl.appendChild(row);
+      });
+
+      // Today line on top of rows
+      if (TODAY >= CHART_START && TODAY <= CHART_END) {
+        const tl = document.createElement("div");
+        tl.className = "today-line";
+        tl.style.left = pct(TODAY) + "%";
+        const tLabel = document.createElement("div");
+        tLabel.className = "today-label";
+        tLabel.style.left = pct(TODAY) + "%";
+        tLabel.textContent = "Today";
+        rowsEl.appendChild(tl);
+        rowsEl.appendChild(tLabel);
+      }
+    }
+
+    // Tooltip
+    const tooltipEl = document.getElementById("tooltip");
+
+    function showTooltip(e, m) {
+      const startDate   = parseDate(m.start);
+      const endDate     = parseDate(m.end);
+      const releaseDate = parseDate(m.release);
+      const duration    = diffDays(startDate, endDate);
+      const color       = OWNER_COLORS[m.owner];
+
+      tooltipEl.innerHTML = `
+        <div class="tooltip-title">${m.title}</div>
+        <div class="tooltip-desc">${m.description}</div>
+        <div class="tooltip-meta">
+          <span class="tooltip-key">Start</span>
+          <span class="tooltip-val">${fmt(startDate)}</span>
+          <span class="tooltip-key">End</span>
+          <span class="tooltip-val">${fmt(endDate)}</span>
+          <span class="tooltip-key">Duration</span>
+          <span class="tooltip-val">${duration} days</span>
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);border-radius:7px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:1rem;">🚀</span>
+          <span style="font-size:0.78rem;font-weight:700;color:var(--cp-text);">Release Date: ${fmt(releaseDate)}</span>
+        </div>
+        <span class="tooltip-ado">ADO #${m.adoId}</span>
+      `;
+      moveTooltip(e);
+      tooltipEl.classList.add("visible");
+    }
+
+    function moveTooltip(e) {
+      const tw = tooltipEl.offsetWidth  || 300;
+      const th = tooltipEl.offsetHeight || 180;
+      let x = e.clientX + 14;
+      let y = e.clientY + 14;
+      if (x + tw > window.innerWidth  - 8) x = e.clientX - tw - 14;
+      if (y + th > window.innerHeight - 8) y = e.clientY - th - 14;
+      tooltipEl.style.left = x + "px";
+      tooltipEl.style.top  = y + "px";
+    }
+
+    function hideTooltip() {
+      tooltipEl.classList.remove("visible");
+    }
+
+    // Legend
+    function buildLegend() {
+      const container = document.getElementById("legend");
+      owners.forEach(owner => {
+        const item = document.createElement("div");
+        item.className = "legend-item";
+        const dot = document.createElement("div");
+        dot.className = "legend-dot";
+        dot.style.background = OWNER_COLORS[owner].bg;
+        item.appendChild(dot);
+        item.appendChild(document.createTextNode(owner));
+        container.appendChild(item);
+      });
+    }
+
+    // Summary cards
+    function buildSummary() {
+      const container = document.getElementById("summaryRow");
+      const overlapCount = MILESTONES.filter((m, i) =>
+        MILESTONES.some((n, j) => j !== i && m.start <= n.end && m.end >= n.start)
+      ).length;
+
+      const cards = [
+        { label: "Total Experiments", value: MILESTONES.length, sub: "Covering self-help & AI-guided support", pill: null, accent: false },
+        { label: "Program Timeline", value: "3 mo", sub: "June 20 – August 31, 2026", pill: null, accent: false },
+        { label: "Concurrent Runs", value: `${overlapCount / 2}`, sub: "Experiments 3 & 4 run in parallel", pill: "Aug 15 – 31", accent: false },
+        { label: "AI-Powered Tests", value: 2, sub: "Exps 3 & 4 use AI recommendations & conversational guidance", pill: null, accent: true },
+      ];
+
+      cards.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "summary-card" + (c.accent ? " accent-card" : "");
+        card.innerHTML = `
+          <div class="sc-label">${c.label}</div>
+          <div class="sc-value">${c.value}</div>
+          <div class="sc-sub">${c.sub}</div>
+          ${c.pill ? `<span class="accent-pill">${c.pill}</span>` : ""}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    buildMonthHeader();
+    buildLabels();
+    buildChart();
+    syncRowHeights();
+    buildSummary();
+  </script>
+</body>
+</html>
